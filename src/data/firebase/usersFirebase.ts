@@ -32,6 +32,8 @@ const detailSchema = userSchema.extend({
   otherProfession: z.string().optional(),
   // Missing for users who signed up before the tour existed
   onboardingTour: z.enum(['project', 'expense', 'income', 'review', 'done', 'skipped']).optional().catch(undefined),
+  // Expo push tokens, one per phone (app SMA-66)
+  pushTokens: z.array(z.string()).optional().catch(undefined),
 })
 
 export const firebaseUsersRepo: UsersRepo = {
@@ -75,6 +77,12 @@ export const firebaseUsersRepo: UsersRepo = {
     await httpsCallable(functions, 'hqDeleteUser')({ userId: id })
   },
 
+  // Push goes through Expo's service, which only the server can call with our credentials
+  async sendPush(id, { title, body }) {
+    const result = await httpsCallable<unknown, { sent: number }>(functions, 'hqSendPush')({ userId: id, title, body })
+    return result.data.sent
+  },
+
   async getUserDetail(id) {
     const [userDoc, subscription] = await Promise.all([
       getDoc(doc(db, 'users', id)),
@@ -99,6 +107,7 @@ export const firebaseUsersRepo: UsersRepo = {
         ...(user.phoneNumber ? [] : ['phone' as const]),
         ...(user.profession ? [] : ['profession' as const]),
       ],
+      pushDevices: user.pushTokens?.length ?? 0,
     }
   },
 
