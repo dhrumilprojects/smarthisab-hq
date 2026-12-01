@@ -2,6 +2,16 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.3.0 (1 Dec 2026)
+
+### New
+
+- **Send push** (SMA-67). Admin only. In the user panel, next to Download report. Write a title and a message, and it goes as a notification to every phone the user is signed in on. You'll see "Sent to N phones" once it's done.
+
+### Known issues
+
+- Most users show "No push: needs the new app with notifications on" for now. Push works only for users on the next app version (with SMA-66) who have allowed notifications.
+
 ## 1.2.0 (19 Nov 2026)
 
 ### New
