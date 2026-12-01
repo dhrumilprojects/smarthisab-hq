@@ -56,6 +56,8 @@ export type UserDetail = {
   tourStep: TourStep | null
   // Profile fields the user hasn't filled in yet. Empty when the profile is complete.
   missingProfile: ProfileField[]
+  // Phones that can get a push: signed in on an app version with push, notifications allowed
+  pushDevices: number
 }
 
 export type ExpenseCategory = 'labour' | 'material' | 'rent' | 'others'

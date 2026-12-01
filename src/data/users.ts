@@ -15,6 +15,8 @@ export type UsersRepo = {
   countListedUsers(): Promise<number>
   // Permanently deletes the user's account and all their data. Admins only.
   deleteUser(id: string): Promise<void>
+  // Sends a push to every phone the user is signed in on. Returns how many phones it went to. Admins only.
+  sendPush(id: string, message: { title: string; body: string }): Promise<number>
   // Null when there's no such user
   getUserDetail(id: string): Promise<UserDetail | null>
   // Totals, recent counts and usual entry time

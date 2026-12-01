@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useAuth } from '../../auth/auth'
 import Avatar from '../../components/ui/Avatar'
+import Button from '../../components/ui/Button'
 import SidePanel from '../../components/ui/SidePanel'
 import Tabs from '../../components/ui/Tabs'
 import CopyReportMessageButton from './CopyReportMessageButton'
 import CrmStatus from './CrmStatus'
 import DownloadReportButton from './DownloadReportButton'
+import SendPushForm from './SendPushForm'
 import SubscriptionBadge from './SubscriptionBadge'
 import UserActivityTab from './UserActivityTab'
 import UserDetailsTab from './UserDetailsTab'
@@ -30,6 +32,9 @@ export default function UserPanel({ userId, onClose }: { userId: string; onClose
   const notes = useNotes(userId)
   const hqUser = useAuth()
   const canDownload = hqUser?.role === 'admin' || hqUser?.role === 'sales'
+  // hqSendPush allows admins only
+  const canSendPush = hqUser?.role === 'admin'
+  const [pushFormOpen, setPushFormOpen] = useState(false)
 
   return (
     <SidePanel label={user?.name ?? 'User'} onClose={onClose}>
@@ -72,8 +77,21 @@ export default function UserPanel({ userId, onClose }: { userId: string; onClose
                     <CopyReportMessageButton userId={user.id} />
                   </>
                 )}
+                {canSendPush &&
+                  (user.pushDevices > 0 ? (
+                    <Button onClick={() => setPushFormOpen(true)} disabled={pushFormOpen}>
+                      Send push
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-gray-500">No push: needs the new app with notifications on</span>
+                  ))}
               </div>
             </div>
+            {pushFormOpen && (
+              <div className="mt-3">
+                <SendPushForm userId={user.id} onDone={() => setPushFormOpen(false)} />
+              </div>
+            )}
             <div className="mt-3">
               <CrmStatus user={user} />
             </div>
