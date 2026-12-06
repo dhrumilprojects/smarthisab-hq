@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { useAuth } from '../../auth/auth'
+import Card from '../../components/ui/Card'
+import LoadState from '../../components/ui/LoadState'
+import PageHeader from '../../components/ui/PageHeader'
+import type { PushAudience, PushCampaign } from '../../data/types'
+import EligibleUsersTable from './EligibleUsersTable'
+import PushForm from './PushForm'
+import PushHistoryTable from './PushHistoryTable'
+import PushPanel from './PushPanel'
+import { useEligibleUsers, usePushCampaigns } from './usePush'
+
+// Everyone sees the history. Only admins can send (the Cloud Function checks too).
+export default function PushPage() {
+  const hqUser = useAuth()
+  const isAdmin = hqUser?.role === 'admin'
+  const [audience, setAudience] = useState<Exclude<PushAudience, 'user'>>('all')
+  const eligible = useEligibleUsers(audience)
+  const campaigns = usePushCampaigns()
+  const [openCampaign, setOpenCampaign] = useState<PushCampaign | null>(null)
+
+  return (
+    <>
+      <PageHeader
+        title="Push"
+        description="Send push notifications to app users and see who opened them. Times are in IST."
+      />
+
+      {isAdmin && (
+        <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div>
+            <Card>
+              <PushForm audience={audience} onAudienceChange={setAudience} recipients={eligible.data} />
+            </Card>
+          </div>
+          <div>
+            <h2 className="mb-3 text-sm font-medium text-gray-900">
+              Will get it{eligible.data && ` (${eligible.data.length})`}
+            </h2>
+            <Card>
+              <LoadState
+                data={eligible.data}
+                error={eligible.isError}
+                errorMessage="Couldn't load who gets it"
+                emptyMessage="No one in this group has push on yet. Push needs the new app with notifications allowed."
+              >
+                {(users) => <EligibleUsersTable users={users} />}
+              </LoadState>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      <h2 className="mt-10 mb-3 text-sm font-medium text-gray-900">History</h2>
+      <Card>
+        <LoadState
+          data={campaigns.data}
+          error={campaigns.isError}
+          errorMessage="Couldn't load the push history"
+          emptyMessage="No pushes sent yet."
+        >
+          {(rows) => (
+            <PushHistoryTable campaigns={rows} onOpen={setOpenCampaign} selectedId={openCampaign?.id} />
+          )}
+        </LoadState>
+      </Card>
+      {campaigns.data?.length === 50 && <p className="mt-3 text-sm text-gray-500">Showing the latest 50 pushes.</p>}
+
+      {openCampaign && <PushPanel campaign={openCampaign} onClose={() => setOpenCampaign(null)} />}
+    </>
+  )
+}

@@ -19,6 +19,8 @@ export type User = {
   createdAt: Date | null
   // null when the user has no subscription doc. Expired when endsAt is in the past.
   subscription: { plan: 'trial' | 'paid'; endsAt: Date } | null
+  // Phones that can get a push: signed in on an app version with push, notifications allowed
+  pushDevices: number
 }
 
 export type UsersPage = {
@@ -178,3 +180,35 @@ export type NoteInput = Pick<CrmNote, 'outcome' | 'text'>
 export type ContactLog = NoteInput & { nextFollowUpAt: Date | null }
 
 export type HqMember = { email: string; role: 'admin' | 'support' | 'sales' }
+
+// Who a push went to: everyone, one of the Users page activity filters, or one user
+export type PushAudience = 'all' | 'active' | 'two_days' | 'one_day' | 'user'
+
+// A push HQ sent
+export type PushCampaign = {
+  id: string
+  title: string
+  body: string
+  audience: PushAudience
+  // Only for a one-user push
+  userId: string | null
+  userName: string | null
+  // HQ member's email
+  sentBy: string
+  sentAt: Date
+  // Users and phones it was sent to
+  users: number
+  phones: number
+  // Phones Expo accepted it for. null while sending, or if sending stopped part way.
+  sent: number | null
+  // Users who tapped it (app version with push tracking only)
+  opened: number
+}
+
+export type PushRecipient = {
+  userId: string
+  // Name when the push was sent
+  name: string
+  phones: number
+  openedAt: Date | null
+}
