@@ -3,6 +3,7 @@ import type {
   ActivityPage,
   ActivitySummary,
   ReportRow,
+  User,
   UserDetail,
   UserSegments,
   UsersPage,
@@ -13,6 +14,8 @@ export type UsersRepo = {
   getUsers(cursor?: string): Promise<UsersPage>
   // How many users getUsers can list. Users without a sign-up date can't be sorted, so they're left out.
   countListedUsers(): Promise<number>
+  // Every user, including those without a sign-up date, newest first. Reads all users.
+  getAllUsers(): Promise<User[]>
   // Permanently deletes the user's account and all their data. Admins only.
   deleteUser(id: string): Promise<void>
   // Sends a push to every phone the user is signed in on. Returns how many phones it went to. Admins only.

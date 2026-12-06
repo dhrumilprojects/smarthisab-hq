@@ -4,6 +4,7 @@ import type { ActivityFilter, UserSegment, UserSegments } from '../../data/types
 import { downloadReport } from './reportExcel'
 import { istToday, summarize, whatsappMessage } from './reportSummary'
 import { ACTIVE_DAY_SEGMENTS } from './segments'
+import { downloadSignupsCsv } from './signupsCsv'
 import { useDoNotContactIds } from './useCrm'
 
 export function useUsers(cursor?: string) {
@@ -77,6 +78,13 @@ export function useDownloadReport() {
   return useMutation({
     mutationFn: async (user: { id: string; name: string }) =>
       downloadReport(user.name, await usersRepo.getUserReport(user.id)),
+  })
+}
+
+// Reads every user fresh, so the file is up to date
+export function useDownloadSignups() {
+  return useMutation({
+    mutationFn: async () => downloadSignupsCsv(await usersRepo.getAllUsers()),
   })
 }
 
