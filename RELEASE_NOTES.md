@@ -15,8 +15,8 @@ The version in use is shown at the bottom of the sidebar. Newest release first.
 ### Known issues
 
 - Last opened only shows for users on app 1.8.0 or newer. Other users show "Not tracked".
-- The app version only shows once users install app 1.8.5.
-- Push opens are only counted for users on app 1.8.5 or newer.
+- The app version only shows once users install app 1.9.0.
+- Push opens are only counted for users on app 1.9.0 or newer.
 
 ## 1.3.0 (1 Dec 2026)
 
