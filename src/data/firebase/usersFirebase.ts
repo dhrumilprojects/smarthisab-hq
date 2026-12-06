@@ -72,6 +72,14 @@ export const firebaseUsersRepo: UsersRepo = {
     return (await getCountFromServer(query(collection(db, 'users'), orderBy('createdAt')))).data().count
   },
 
+  // Sorted here, not with orderBy, so users without createdAt are kept (they go last)
+  async getAllUsers() {
+    const snapshot = await getDocs(collection(db, 'users'))
+    return snapshot.docs
+      .map((userDoc) => toUser(userDoc.id, userDoc.data(), undefined))
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
+  },
+
   // Runs in a Cloud Function because the client can't delete other Auth accounts
   async deleteUser(id) {
     await httpsCallable(functions, 'hqDeleteUser')({ userId: id })

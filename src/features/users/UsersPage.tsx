@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/auth'
+import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import LoadState from '../../components/ui/LoadState'
 import PageHeader from '../../components/ui/PageHeader'
@@ -11,7 +12,7 @@ import { formatTime } from './istFormat'
 import SegmentChips from './SegmentChips'
 import { FILTERS, type UserFilter } from './segments'
 import { useFollowUpsDue, useStages } from './useCrm'
-import { useDeleteUser, useListedUserCount, useUserSegments, useUsers } from './useUsers'
+import { useDeleteUser, useDownloadSignups, useListedUserCount, useUserSegments, useUsers } from './useUsers'
 import UserPanel from './UserPanel'
 import UsersTable from './UsersTable'
 
@@ -26,6 +27,7 @@ export default function UsersPage() {
   const totalUsers = useTotalUsers()
   const listedUsers = useListedUserCount()
   const deleteUser = useDeleteUser()
+  const downloadSignups = useDownloadSignups()
   const page = cursors.length
   // A filter's users are all loaded at once, so its pages are cut in the browser
   const segments = useUserSegments()
@@ -74,7 +76,18 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Everyone who has signed up for Smart Hisaab, newest first." />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <PageHeader title="Users" description="Everyone who has signed up for Smart Hisaab, newest first." />
+        {isAdmin && (
+          <Button onClick={() => downloadSignups.mutate()} disabled={downloadSignups.isPending}>
+            {downloadSignups.isPending
+              ? 'Preparing…'
+              : downloadSignups.isError
+                ? 'Download failed, try again'
+                : 'Download CSV'}
+          </Button>
+        )}
+      </div>
 
       {deleteUser.isError && (
         <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
