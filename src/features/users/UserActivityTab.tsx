@@ -45,6 +45,7 @@ function Summary({ userId }: { userId: string }) {
         <Stat label="Last opened the app">
           {data.lastActiveAt ? `${formatDate(data.lastActiveAt)}, ${formatTime(data.lastActiveAt)}` : 'Not tracked yet'}
         </Stat>
+        <Stat label="App version">{data.appVersion ?? 'Not tracked yet'}</Stat>
       </div>
     </div>
   )

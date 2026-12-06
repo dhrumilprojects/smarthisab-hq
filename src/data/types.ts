@@ -23,6 +23,8 @@ export type User = {
   pushDevices: number
   // When they last opened the app, to the day (first open of each IST day). null on app versions before 1.8.0.
   lastActiveAt: Date | null
+  // App version at that open ("1.8.5"). null on app versions before it was recorded.
+  appVersion: string | null
 }
 
 export type UsersPage = {
@@ -155,6 +157,8 @@ export type ActivitySummary = {
   usualHour: number | null
   // null until the app records it (SMA-34)
   lastActiveAt: Date | null
+  // App version at the last open. null until the app records it.
+  appVersion: string | null
 }
 
 export type CrmStage = 'new' | 'contacted' | 'talked' | 'follow_up' | 'do_not_contact'

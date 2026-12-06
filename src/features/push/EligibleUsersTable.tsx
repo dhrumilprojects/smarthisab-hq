@@ -34,7 +34,7 @@ export default function EligibleUsersTable({ users }: { users: User[] }) {
             <td className="px-5 py-3 text-gray-600">{user.pushDevices}</td>
             <td className="px-5 py-3 text-gray-600">{user.createdAt ? formatDate(user.createdAt) : '—'}</td>
             <td className="px-5 py-3 whitespace-nowrap text-gray-600">
-              <LastOpened date={user.lastActiveAt} now={now} />
+              <LastOpened date={user.lastActiveAt} version={user.appVersion} now={now} />
             </td>
           </tr>
         ))}

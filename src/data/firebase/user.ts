@@ -18,6 +18,8 @@ export const userSchema = z.object({
   // Expo push tokens, one per phone (app SMA-66)
   pushTokens: z.array(z.string()).optional().catch(undefined),
   lastActiveAt: lastActiveSchema.optional(),
+  // App version at the last open, written with lastActiveAt
+  lastAppVersion: z.string().optional().catch(undefined),
 })
 
 // A `users` doc plus its `subscriptions` doc (same ID) as the User the table shows
@@ -32,5 +34,6 @@ export function toUser(id: string, data: unknown, subscriptionData: unknown): Us
     subscription: toSubscription(subscriptionData),
     pushDevices: user.pushTokens?.length ?? 0,
     lastActiveAt: user.lastActiveAt ?? null,
+    appVersion: user.lastAppVersion || null,
   }
 }

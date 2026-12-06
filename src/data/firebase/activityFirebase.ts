@@ -292,5 +292,6 @@ export async function getUserActivitySummary(userId: string): Promise<ActivitySu
     last30Days: counts(times, 30),
     usualHour: usualHour(times),
     lastActiveAt: lastActiveSchema.parse(user.get('lastActiveAt') ?? null),
+    appVersion: z.string().catch('').parse(user.get('lastAppVersion')) || null,
   }
 }

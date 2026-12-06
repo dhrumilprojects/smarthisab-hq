@@ -86,7 +86,7 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
             {user.createdAt?.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) ?? '—'}
           </td>
           <td className="px-5 py-3 whitespace-nowrap text-gray-600">
-            <LastOpened date={user.lastActiveAt} now={now} />
+            <LastOpened date={user.lastActiveAt} version={user.appVersion} now={now} />
           </td>
           {canDownload && (
             <td className="px-5 py-3">
