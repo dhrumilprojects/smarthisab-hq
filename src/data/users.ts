@@ -18,7 +18,8 @@ export type UsersRepo = {
   getAllUsers(): Promise<User[]>
   // Permanently deletes the user's account and all their data. Admins only.
   deleteUser(id: string): Promise<void>
-  // Sends a push to every phone the user is signed in on. Returns how many phones it went to. Admins only.
+  // Sends a push to every phone the user is signed in on, and saves it in the push history.
+  // Returns how many phones it went to. Admins only.
   sendPush(id: string, message: { title: string; body: string }): Promise<number>
   // Null when there's no such user
   getUserDetail(id: string): Promise<UserDetail | null>

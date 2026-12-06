@@ -32,8 +32,6 @@ const detailSchema = userSchema.extend({
   otherProfession: z.string().optional(),
   // Missing for users who signed up before the tour existed
   onboardingTour: z.enum(['project', 'expense', 'income', 'review', 'done', 'skipped']).optional().catch(undefined),
-  // Expo push tokens, one per phone (app SMA-66)
-  pushTokens: z.array(z.string()).optional().catch(undefined),
 })
 
 export const firebaseUsersRepo: UsersRepo = {

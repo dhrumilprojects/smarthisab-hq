@@ -59,6 +59,7 @@ src/
 - Real-time updates use `subscribe(filter, callback) => unsubscribe`.
 - Sensitive writes go through Cloud Functions.
 - HQ reads the app's collections but writes only its own: `crm_contacts/{userId}` (stage, owner, tags, follow-up, last contacted) and its `notes` subcollection. No doc means stage New.
+- Push history lives in `push_campaigns/{pushId}` with a `recipients/{userId}` subcollection. Only Cloud Functions write it (`hqSendPush`, `hqSendPushCampaign`, and `markPushOpened` when a user taps a push); HQ only reads it.
 
 ## Components
 

@@ -2,6 +2,22 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.4.0 (6 Dec 2026)
+
+### New
+
+- **Push page** (SMA-69). A new Push item in the sidebar. Admins can write a push and send it to everyone or to one group of users: Active (3+ days), 2 days, 1 day, Opened today, Opened in 7 days, Opens but doesn't log, or Stopped opening 7+ days. Before sending, you can see the list of users who will get it. Users marked "Do not contact" are left out.
+- **Push history** (SMA-69). Everyone can see each push that was sent, who it went to, how many phones got it and how many people opened it.
+- **Last opened** (SMA-70). A new column on the Users table shows when each user last opened the app ("Today", "Yesterday", "5 days ago") and which app version they were on. The user's Activity tab shows the same.
+- **App-open filters** (SMA-70). New filters on the Users page: Opened today, Opened in 7 days, Opens but doesn't log, and Stopped opening 7+ days.
+- **Download all sign-ups as CSV**. Admin only. On the Users page. Gives every user's email, name, phone and sign-up date.
+
+### Known issues
+
+- Last opened only shows for users on app 1.8.0 or newer. Other users show "Not tracked".
+- The app version only shows once users install app 1.9.0.
+- Push opens are only counted for users on app 1.9.0 or newer.
+
 ## 1.3.0 (1 Dec 2026)
 
 ### New

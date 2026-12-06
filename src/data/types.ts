@@ -19,6 +19,12 @@ export type User = {
   createdAt: Date | null
   // null when the user has no subscription doc. Expired when endsAt is in the past.
   subscription: { plan: 'trial' | 'paid'; endsAt: Date } | null
+  // Phones that can get a push: signed in on an app version with push, notifications allowed
+  pushDevices: number
+  // When they last opened the app, to the day (first open of each IST day). null on app versions before 1.8.0.
+  lastActiveAt: Date | null
+  // App version at that open ("1.8.5"). null on app versions before it was recorded.
+  appVersion: string | null
 }
 
 export type UsersPage = {
@@ -31,7 +37,17 @@ export type UsersPage = {
 // inactive: has logged expenses, but none in the last 7 days
 // not_activated: has never logged an expense
 // trial_ending: free trial ends within 7 days
-export type UserSegment = 'active' | 'two_days' | 'one_day' | 'inactive' | 'not_activated' | 'trial_ending'
+export type UserSegment =
+  | 'active'
+  | 'two_days'
+  | 'one_day'
+  | 'opened_today'
+  | 'opened_7_days'
+  | 'opens_no_logs'
+  | 'stopped_opening'
+  | 'inactive'
+  | 'not_activated'
+  | 'trial_ending'
 
 // Users by active days (IST) in the last 14. Each user is in one count.
 export type ActiveDayBuckets = { active: number; twoDays: number; oneDay: number }
@@ -141,6 +157,8 @@ export type ActivitySummary = {
   usualHour: number | null
   // null until the app records it (SMA-34)
   lastActiveAt: Date | null
+  // App version at the last open. null until the app records it.
+  appVersion: string | null
 }
 
 export type CrmStage = 'new' | 'contacted' | 'talked' | 'follow_up' | 'do_not_contact'
@@ -178,3 +196,44 @@ export type NoteInput = Pick<CrmNote, 'outcome' | 'text'>
 export type ContactLog = NoteInput & { nextFollowUpAt: Date | null }
 
 export type HqMember = { email: string; role: 'admin' | 'support' | 'sales' }
+
+// Who a push went to: everyone, one of the Users page activity filters, or one user
+export type PushAudience =
+  | 'all'
+  | 'active'
+  | 'two_days'
+  | 'one_day'
+  | 'opened_today'
+  | 'opened_7_days'
+  | 'opens_no_logs'
+  | 'stopped_opening'
+  | 'user'
+
+// A push HQ sent
+export type PushCampaign = {
+  id: string
+  title: string
+  body: string
+  audience: PushAudience
+  // Only for a one-user push
+  userId: string | null
+  userName: string | null
+  // HQ member's email
+  sentBy: string
+  sentAt: Date
+  // Users and phones it was sent to
+  users: number
+  phones: number
+  // Phones Expo accepted it for. null while sending, or if sending stopped part way.
+  sent: number | null
+  // Users who tapped it (app version with push tracking only)
+  opened: number
+}
+
+export type PushRecipient = {
+  userId: string
+  // Name when the push was sent
+  name: string
+  phones: number
+  openedAt: Date | null
+}

@@ -4,6 +4,7 @@ import AppLayout from './components/layout/AppLayout'
 import ActivityPage from './features/activity/ActivityPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import LoginPage from './features/login/LoginPage'
+import PushPage from './features/push/PushPage'
 import UsersPage from './features/users/UsersPage'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/users" element={<UsersPage />} />
         <Route path="/activity" element={<ActivityPage />} />
+        <Route path="/push" element={<PushPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
