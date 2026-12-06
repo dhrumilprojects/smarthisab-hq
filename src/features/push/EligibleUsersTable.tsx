@@ -5,6 +5,7 @@ import Pagination from '../../components/ui/Pagination'
 import Table from '../../components/ui/Table'
 import type { User } from '../../data/types'
 import { formatDate } from '../users/istFormat'
+import LastOpened from '../users/LastOpened'
 
 const PAGE_SIZE = 25
 
@@ -12,12 +13,13 @@ const PAGE_SIZE = 25
 export default function EligibleUsersTable({ users }: { users: User[] }) {
   const [page, setPage] = useState(1)
   const navigate = useNavigate()
+  const [now] = useState(Date.now)
   // The list shrinks when the audience changes, so stay within it
   const shownPage = Math.min(page, Math.ceil(users.length / PAGE_SIZE))
 
   return (
     <>
-      <Table columns={['Name', 'Phone', 'Phones with push', 'Joined']}>
+      <Table columns={['Name', 'Phone', 'Phones with push', 'Joined', 'Last opened']}>
         {users.slice((shownPage - 1) * PAGE_SIZE, shownPage * PAGE_SIZE).map((user) => (
           <tr key={user.id} onClick={() => navigate(`/users?user=${user.id}`)} className="cursor-pointer hover:bg-gray-50">
             <td className="px-5 py-3">
@@ -31,6 +33,9 @@ export default function EligibleUsersTable({ users }: { users: User[] }) {
             <td className="px-5 py-3 text-gray-600">{user.phone ?? '—'}</td>
             <td className="px-5 py-3 text-gray-600">{user.pushDevices}</td>
             <td className="px-5 py-3 text-gray-600">{user.createdAt ? formatDate(user.createdAt) : '—'}</td>
+            <td className="px-5 py-3 whitespace-nowrap text-gray-600">
+              <LastOpened date={user.lastActiveAt} now={now} />
+            </td>
           </tr>
         ))}
       </Table>

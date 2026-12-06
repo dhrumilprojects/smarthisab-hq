@@ -16,6 +16,7 @@ import { z } from 'zod'
 import type { ActivityCounts, ActivityEntry, ActivityFilter, ActivityPage, ActivitySummary } from '../types'
 import { db } from './app'
 import { toSubscription } from './subscription'
+import { lastActiveSchema } from './user'
 
 const PAGE_SIZE = 50
 const HOUR = 60 * 60 * 1000
@@ -258,12 +259,6 @@ function usualHour(times: number[]) {
   const windowCount = (hour: number) => perHour[hour] + perHour[(hour + 1) % 24]
   return perHour.reduce((best, _, hour) => (windowCount(hour) > windowCount(best) ? hour : best), 0)
 }
-
-// SMA-34 isn't live yet, so accept either a Timestamp or an ISO string
-const lastActiveSchema = z
-  .union([z.instanceof(Timestamp).transform((value) => value.toDate()), z.iso.datetime({ offset: true }).transform((value) => new Date(value))])
-  .nullable()
-  .catch(null)
 
 export async function getUserActivitySummary(userId: string): Promise<ActivitySummary> {
   const byUser = (name: string) => query(collection(db, name), where('userId', '==', userId))
