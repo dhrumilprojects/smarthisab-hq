@@ -83,7 +83,7 @@ export async function getUserReport(userId: string): Promise<ReportRow[]> {
     const paid = payouts.reduce((sum, payout) => sum + payout.amount, 0)
     const latestPayment = Math.max(0, ...linked.map((payment) => payment.date?.getTime() ?? 0))
     const payee =
-      expense.category === 'material'
+      expense.category === 'material' || expense.category === 'rent'
         ? expense.vendorName
         : expense.category === 'labour'
           ? expense.labourName
