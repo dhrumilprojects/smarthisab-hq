@@ -8,7 +8,17 @@ import { db, functions } from './app'
 const campaignSchema = z.object({
   title: z.string(),
   body: z.string(),
-  audience: z.enum(['all', 'active', 'two_days', 'one_day', 'user']),
+  audience: z.enum([
+    'all',
+    'active',
+    'two_days',
+    'one_day',
+    'opened_today',
+    'opened_7_days',
+    'opens_no_logs',
+    'stopped_opening',
+    'user',
+  ]),
   userId: z.string().nullable().catch(null),
   userName: z.string().nullable().catch(null),
   sentBy: z.string(),

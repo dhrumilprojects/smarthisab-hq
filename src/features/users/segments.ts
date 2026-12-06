@@ -33,6 +33,30 @@ export const FILTERS: { id: UserFilter; label: string; hint: string; empty: stri
     empty: 'No users active on exactly 1 day.',
   },
   {
+    id: 'opened_today',
+    label: 'Opened today',
+    hint: 'Opened the app today (IST). Needs app 1.8.0 or newer.',
+    empty: 'No one has opened the app today yet.',
+  },
+  {
+    id: 'opened_7_days',
+    label: 'Opened in 7 days',
+    hint: 'Opened the app in the last 7 days, most recent first. Needs app 1.8.0 or newer.',
+    empty: 'No one opened the app in the last 7 days.',
+  },
+  {
+    id: 'opens_no_logs',
+    label: "Opens, doesn't log",
+    hint: 'Opened the app in the last 7 days but logged no expense in that time. Needs app 1.8.0 or newer.',
+    empty: 'Everyone who opened the app this week also logged an expense.',
+  },
+  {
+    id: 'stopped_opening',
+    label: 'Stopped opening 7+ days',
+    hint: 'Last opened the app more than 7 days ago, most recent first. Needs app 1.8.0 or newer.',
+    empty: 'No one has stopped opening the app.',
+  },
+  {
     id: 'inactive',
     label: 'Inactive 7+ days',
     hint: 'Have logged expenses before, but none in the last 7 days. Most recently active first.',
