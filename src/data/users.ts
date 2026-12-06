@@ -21,9 +21,6 @@ export type UsersRepo = {
   // Sends a push to every phone the user is signed in on, and saves it in the push history.
   // Returns how many phones it went to. Admins only.
   sendPush(id: string, message: { title: string; body: string }): Promise<number>
-  // Sends a push to every phone of every user with push on, except users marked Do not contact.
-  // `total` is how many phones it was meant for, `sent` how many it went to. Admins only.
-  broadcastPush(message: { title: string; body: string }): Promise<{ sent: number; total: number }>
   // Null when there's no such user
   getUserDetail(id: string): Promise<UserDetail | null>
   // Totals, recent counts and usual entry time

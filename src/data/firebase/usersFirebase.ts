@@ -89,13 +89,6 @@ export const firebaseUsersRepo: UsersRepo = {
     return result.data.sent
   },
 
-  async broadcastPush({ title, body }) {
-    // Sending to every phone can take longer than the default 70 seconds
-    const call = httpsCallable<unknown, { sent: number; total: number }>(functions, 'hqBroadcastPush', { timeout: 300_000 })
-    const result = await call({ title, body })
-    return result.data
-  },
-
   async getUserDetail(id) {
     const [userDoc, subscription] = await Promise.all([
       getDoc(doc(db, 'users', id)),

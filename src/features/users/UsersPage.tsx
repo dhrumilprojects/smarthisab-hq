@@ -12,7 +12,6 @@ import { formatTime } from './istFormat'
 import SegmentChips from './SegmentChips'
 import { FILTERS, type UserFilter } from './segments'
 import { useFollowUpsDue, useStages } from './useCrm'
-import BroadcastPushForm from './BroadcastPushForm'
 import { useDeleteUser, useDownloadSignups, useListedUserCount, useUserSegments, useUsers } from './useUsers'
 import UserPanel from './UserPanel'
 import UsersTable from './UsersTable'
@@ -29,7 +28,6 @@ export default function UsersPage() {
   const listedUsers = useListedUserCount()
   const deleteUser = useDeleteUser()
   const downloadSignups = useDownloadSignups()
-  const [broadcastOpen, setBroadcastOpen] = useState(false)
   const page = cursors.length
   // A filter's users are all loaded at once, so its pages are cut in the browser
   const segments = useUserSegments()
@@ -81,26 +79,15 @@ export default function UsersPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader title="Users" description="Everyone who has signed up for Smart Hisaab, newest first." />
         {isAdmin && (
-          <div className="flex gap-2">
-            <Button onClick={() => setBroadcastOpen(true)} disabled={broadcastOpen}>
-              Push to all
-            </Button>
-            <Button onClick={() => downloadSignups.mutate()} disabled={downloadSignups.isPending}>
-              {downloadSignups.isPending
-                ? 'Preparing…'
-                : downloadSignups.isError
-                  ? 'Download failed, try again'
-                  : 'Download CSV'}
-            </Button>
-          </div>
+          <Button onClick={() => downloadSignups.mutate()} disabled={downloadSignups.isPending}>
+            {downloadSignups.isPending
+              ? 'Preparing…'
+              : downloadSignups.isError
+                ? 'Download failed, try again'
+                : 'Download CSV'}
+          </Button>
         )}
       </div>
-
-      {broadcastOpen && (
-        <div className="mt-4">
-          <BroadcastPushForm onDone={() => setBroadcastOpen(false)} />
-        </div>
-      )}
 
       {deleteUser.isError && (
         <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
