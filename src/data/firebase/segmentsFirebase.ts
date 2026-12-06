@@ -79,6 +79,10 @@ export async function getUserSegments(): Promise<UserSegments> {
   )
 
   const recent = users.filter((user) => times[user.id])
+  // App opens. HQ staff are left out, as in the active-day buckets.
+  const lastOpened = (user: User) => user.lastActiveAt?.getTime() ?? 0
+  const openers = users.filter((user) => user.lastActiveAt && !staffIds.includes(user.id)).sort((a, b) => lastOpened(b) - lastOpened(a))
+  const openedThisWeek = openers.filter((user) => lastOpened(user) >= now - 7 * DAY)
   const trialEndsAt = (user: User) => user.subscription?.endsAt.getTime() ?? 0
 
   return {
@@ -86,6 +90,11 @@ export async function getUserSegments(): Promise<UserSegments> {
     active: recent.filter((user) => bucket(user) === 'active').sort((a, b) => lastExpense(b) - lastExpense(a)),
     two_days: recent.filter((user) => bucket(user) === 'two_days').sort((a, b) => lastExpense(b) - lastExpense(a)),
     one_day: recent.filter((user) => bucket(user) === 'one_day').sort((a, b) => lastExpense(b) - lastExpense(a)),
+    // Most recently opened first
+    opened_today: openers.filter((user) => istDay(lastOpened(user)) === istDay(now)),
+    opened_7_days: openedThisWeek,
+    opens_no_logs: openedThisWeek.filter((user) => !times[user.id]?.some((time) => time >= now - 7 * DAY)),
+    stopped_opening: openers.filter((user) => lastOpened(user) < now - 7 * DAY),
     // Most recently lapsed first, then those who stopped before the window
     inactive: [
       ...recent.filter((user) => lastExpense(user) < now - 7 * DAY).sort((a, b) => lastExpense(b) - lastExpense(a)),
