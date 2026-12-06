@@ -60,8 +60,12 @@ export function useSendPush(id: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (message: { title: string; body: string }) => usersRepo.sendPush(id, message),
-    // The server drops tokens of uninstalled apps, which changes the phone count
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['user', id, 'detail'] }),
+    onSuccess: () => {
+      // The server drops tokens of uninstalled apps, which changes the phone count
+      queryClient.invalidateQueries({ queryKey: ['user', id, 'detail'] })
+      // The push is now in the history on the Push page
+      queryClient.invalidateQueries({ queryKey: ['push'] })
+    },
   })
 }
 
