@@ -69,6 +69,15 @@ export function useSendPush(id: string) {
   })
 }
 
+export function useBroadcastPush() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: usersRepo.broadcastPush,
+    // The server drops tokens of uninstalled apps, which changes phone counts
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['user'] }),
+  })
+}
+
 export function useUserDetail(id: string) {
   return useQuery({ queryKey: ['user', id, 'detail'], queryFn: () => usersRepo.getUserDetail(id) })
 }
