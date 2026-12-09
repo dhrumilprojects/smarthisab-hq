@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import Badge from '../../components/ui/Badge'
 import Chip from '../../components/ui/Chip'
 import { ACTIVE_DAY_SEGMENTS, FILTERS, GROUPS, type UserFilter } from './segments'
 import SegmentedControl from './SegmentedControl'
@@ -49,7 +50,17 @@ export default function SegmentChips({ active, counts, onChange }: Props) {
               )}
               {others.map((filter) => (
                 <Chip key={filter.id} selected={active === filter.id} onClick={() => onChange(filter.id)}>
-                  {content(filter.id, filter.label)}
+                  {/* Follow-ups that are due get an amber count, so they're noticed first */}
+                  {filter.id === 'my_follow_ups' && counts.my_follow_ups ? (
+                    <>
+                      {filter.label}
+                      <span className="ml-1.5">
+                        <Badge tone="warning">{counts.my_follow_ups}</Badge>
+                      </span>
+                    </>
+                  ) : (
+                    content(filter.id, filter.label)
+                  )}
                 </Chip>
               ))}
             </div>
