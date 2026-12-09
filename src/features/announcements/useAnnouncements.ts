@@ -30,3 +30,7 @@ export function useSetAnnouncementStatus() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['announcements'] }),
   })
 }
+
+export function useUploadAnnouncementImage() {
+  return useMutation({ mutationFn: (file: File) => announcementsRepo.uploadImage(file) })
+}
