@@ -11,9 +11,10 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore'
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { z } from 'zod'
 import type { AnnouncementsRepo } from '../announcements'
-import { db } from './app'
+import { db, storage } from './app'
 
 // The app (lib/announcements.ts in the app repo) reads the same fields. Change both together.
 const date = z
@@ -100,5 +101,16 @@ export const firebaseAnnouncementsRepo: AnnouncementsRepo = {
       if (!parsed.success) return []
       return [{ userId: viewerDoc.id, name: names[viewerDoc.id] || 'Unnamed user', ...parsed.data }]
     })
+  },
+
+  async uploadImage(file) {
+    // Under announcements/, the only folder the Storage rules open. A new name each time,
+    // so replacing an image never changes one a live announcement still points to.
+    const name = `${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`
+    const uploaded = await uploadBytes(ref(storage, `announcements/images/${name}`), file, {
+      contentType: file.type,
+      cacheControl: 'public, max-age=31536000',
+    })
+    return getDownloadURL(uploaded.ref)
   },
 }
