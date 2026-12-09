@@ -10,13 +10,26 @@ import type { User } from '../../data/types'
 import { useTotalUsers } from '../dashboard/useStats'
 import { formatTime } from './istFormat'
 import SegmentChips from './SegmentChips'
-import { FILTERS, type UserFilter } from './segments'
+import { ACTIVE_DAY_SEGMENTS, FILTERS, GROUPS, type UserFilter } from './segments'
 import { useFollowUpsDue, useStages } from './useCrm'
 import { useDeleteUser, useDownloadSignups, useListedUserCount, useUserSegments, useUsers } from './useUsers'
 import UserPanel from './UserPanel'
 import UsersTable from './UsersTable'
 
 const PAGE_SIZE = 25
+
+// What the table shows with a filter on: "Opened the app on 2 days in the last 14 days · 28 users"
+function filterSubtitle(filter: UserFilter, count: number | undefined) {
+  const info = FILTERS.find((f) => f.id === filter)!
+  const group = GROUPS.find((g) => g.id === info.group)!
+  const name =
+    group.id === 'view'
+      ? info.label
+      : (ACTIVE_DAY_SEGMENTS as UserFilter[]).includes(filter) && group.window
+        ? `${group.label} on ${info.label} in the ${group.window.toLowerCase()}`
+        : `${group.label}: ${info.label}`
+  return count === undefined ? name : `${name} · ${count} ${count === 1 ? 'user' : 'users'}`
+}
 
 export default function UsersPage() {
   const hqUser = useAuth()
@@ -77,7 +90,10 @@ export default function UsersPage() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader title="Users" description="Everyone who has signed up for Smart Hisaab, newest first." />
+        <PageHeader
+          title="Users"
+          description={filter ? filterSubtitle(filter, filterUsers?.length) : 'Everyone who has signed up for Smart Hisaab, newest first.'}
+        />
         {isAdmin && (
           <Button onClick={() => downloadSignups.mutate()} disabled={downloadSignups.isPending}>
             {downloadSignups.isPending
