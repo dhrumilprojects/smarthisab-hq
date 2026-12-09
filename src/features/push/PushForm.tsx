@@ -3,19 +3,23 @@ import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
-import type { PushAudience, User } from '../../data/types'
+import type { AppLanguage, PushAudience, User } from '../../data/types'
+import { LANGUAGES, languageLabel } from '../users/languageLabels'
 import { AUDIENCES } from './pushLabels'
 import { useSendCampaign } from './usePush'
 
 type Props = {
   audience: Exclude<PushAudience, 'user'>
   onAudienceChange: (audience: Exclude<PushAudience, 'user'>) => void
+  // Only users of this app language. null: any language.
+  language: AppLanguage | null
+  onLanguageChange: (language: AppLanguage | null) => void
   // Who it will go to. undefined while loading.
   recipients: User[] | undefined
 }
 
 // Writes and sends a push to the picked audience. Admins only: callers check the role.
-export default function PushForm({ audience, onAudienceChange, recipients }: Props) {
+export default function PushForm({ audience, onAudienceChange, language, onLanguageChange, recipients }: Props) {
   const send = useSendCampaign()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -49,7 +53,7 @@ export default function PushForm({ audience, onAudienceChange, recipients }: Pro
         event.preventDefault()
         if (!recipients) return
         const confirmed = window.confirm(
-          `Send "${title.trim()}" to ${recipients.length} users (${phones} phones)?\n\nA push cannot be taken back.`,
+          `Send "${title.trim()}" to ${recipients.length} users (${phones} phones)${language ? ` who use the app in ${languageLabel(language)}` : ''}?\n\nA push cannot be taken back.`,
         )
         if (confirmed) {
           send.mutate({ audience, userIds: recipients.map((user) => user.id), message: { title: title.trim(), body: body.trim() } })
@@ -66,6 +70,22 @@ export default function PushForm({ audience, onAudienceChange, recipients }: Pro
           ))}
         </div>
         <p className="text-sm text-gray-500">{audienceInfo?.hint} Only users with push on. "Do not contact" users are left out.</p>
+      </div>
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-gray-900">App language</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip selected={language === null} onClick={() => onLanguageChange(null)} disabled={send.isPending}>
+            Any
+          </Chip>
+          {LANGUAGES.map(({ id, label }) => (
+            <Chip key={id} selected={language === id} onClick={() => onLanguageChange(id)} disabled={send.isPending}>
+              {label}
+            </Chip>
+          ))}
+        </div>
+        <p className="text-sm text-gray-500">
+          Write the push in the language you pick. Users who never chose one use Hindi (Hinglish).
+        </p>
       </div>
       <label className="flex flex-col gap-1 text-sm text-gray-700">
         Title

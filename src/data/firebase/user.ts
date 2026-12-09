@@ -20,6 +20,8 @@ export const userSchema = z.object({
   lastActiveAt: lastActiveSchema.optional(),
   // App version at the last open, written with lastActiveAt
   lastAppVersion: z.string().optional().catch(undefined),
+  // Saved by app 2.0.0+ (SMA-75). Missing or unknown means Hindi (Hinglish).
+  language: z.enum(['hi-Latn', 'en']).optional().catch(undefined),
 })
 
 // A `users` doc plus its `subscriptions` doc (same ID) as the User the table shows
@@ -35,5 +37,6 @@ export function toUser(id: string, data: unknown, subscriptionData: unknown): Us
     pushDevices: user.pushTokens?.length ?? 0,
     lastActiveAt: user.lastActiveAt ?? null,
     appVersion: user.lastAppVersion || null,
+    language: user.language ?? 'hi-Latn',
   }
 }

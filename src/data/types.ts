@@ -25,7 +25,12 @@ export type User = {
   lastActiveAt: Date | null
   // App version at that open ("1.8.5"). null on app versions before it was recorded.
   appVersion: string | null
+  // The app's language (SMA-75). Users who never saved one see Hindi (Hinglish).
+  language: AppLanguage
 }
+
+// hi-Latn: Hindi (Hinglish), the default. en: English.
+export type AppLanguage = 'hi-Latn' | 'en'
 
 export type UsersPage = {
   users: User[]
