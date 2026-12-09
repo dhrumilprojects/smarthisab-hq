@@ -1,6 +1,8 @@
 import type { ActivityRepo } from './activity'
+import type { AnnouncementsRepo } from './announcements'
 import type { CrmRepo } from './crm'
 import { firebaseActivityRepo } from './firebase/activityFeedFirebase'
+import { firebaseAnnouncementsRepo } from './firebase/announcementsFirebase'
 import { firebaseCrmRepo } from './firebase/crmFirebase'
 import { firebasePushRepo } from './firebase/pushFirebase'
 import { firebaseStatsRepo } from './firebase/statsFirebase'
@@ -17,3 +19,4 @@ export const usersRepo: UsersRepo = firebaseUsersRepo
 export const crmRepo: CrmRepo = firebaseCrmRepo
 export const activityRepo: ActivityRepo = firebaseActivityRepo
 export const pushRepo: PushRepo = firebasePushRepo
+export const announcementsRepo: AnnouncementsRepo = firebaseAnnouncementsRepo

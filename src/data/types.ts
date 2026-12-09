@@ -237,3 +237,33 @@ export type PushRecipient = {
   phones: number
   openedAt: Date | null
 }
+
+// What's new content the app shows after an update (SMA-89, SMA-90)
+export type AnnouncementStatus = 'draft' | 'live' | 'archived'
+
+export type AnnouncementSlide = {
+  title: string
+  body: string
+  imageUrl: string | null
+}
+
+export type Announcement = {
+  id: string
+  status: AnnouncementStatus
+  // The first app version that has the feature ("1.10.0"). Older versions never show it.
+  minAppVersion: string
+  // The app stops showing it after this version
+  maxAppVersion: string | null
+  // Higher shows first when a user has several to see
+  priority: number
+  startAt: Date | null
+  endAt: Date | null
+  slides: AnnouncementSlide[]
+  // Button on the last slide that opens a screen in the app
+  cta: { label: string; route: string } | null
+  updatedAt: Date | null
+  updatedBy: string | null
+}
+
+// What the editor saves. Status, updatedAt and updatedBy are set by the repo.
+export type AnnouncementInput = Omit<Announcement, 'id' | 'status' | 'updatedAt' | 'updatedBy'>
