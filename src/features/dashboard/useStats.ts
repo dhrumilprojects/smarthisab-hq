@@ -31,3 +31,7 @@ export function useTrialsEnding(days: number) {
 export function useActiveDayBuckets() {
   return useQuery({ queryKey: ['stats', 'activeDayBuckets'], queryFn: statsRepo.getActiveDayBuckets })
 }
+
+export function useOpenDayBuckets() {
+  return useQuery({ queryKey: ['stats', 'openDayBuckets'], queryFn: statsRepo.getOpenDayBuckets })
+}

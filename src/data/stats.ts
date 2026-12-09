@@ -8,6 +8,8 @@ export type StatsRepo = {
   getPaidSubscribers(): Promise<number>
   // Active is 3+ days, as on the Users page. HQ staff are not counted.
   getActiveDayBuckets(): Promise<ActiveDayBuckets>
+  // The same buckets by days the app was opened (app 1.8.0+). HQ staff are not counted.
+  getOpenDayBuckets(): Promise<ActiveDayBuckets>
   // One entry per day, oldest first, ending today
   getSignupsPerDay(days: number): Promise<DailyCount[]>
 }

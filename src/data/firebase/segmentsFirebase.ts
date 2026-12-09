@@ -23,6 +23,15 @@ export function activeDayCount(times: number[], now: number) {
   return new Set(times.filter((time) => time >= now - ACTIVE_WINDOW_DAYS * DAY).map(istDay)).size
 }
 
+// IST dates the user opened the app, newest last (app 1.8.0+, SMA-34). The app keeps the last 14.
+const openDaysSchema = z.object({ activeDays: z.array(z.string()).catch([]) }).catch({ activeDays: [] })
+
+// Distinct IST days the user opened the app in the last 14. Same window as activeDayCount.
+function openDayCount(userData: unknown, now: number) {
+  const since = istDay(now - ACTIVE_WINDOW_DAYS * DAY)
+  return openDaysSchema.parse(userData).activeDays.filter((day) => day >= since).length
+}
+
 // Users by number of active days. Shared by the Dashboard counts and the Users chips, so they always agree.
 export function activeBucket(days: number) {
   if (days >= 3) return 'active'
@@ -83,6 +92,9 @@ export async function getUserSegments(): Promise<UserSegments> {
   const lastOpened = (user: User) => user.lastActiveAt?.getTime() ?? 0
   const openers = users.filter((user) => user.lastActiveAt && !staffIds.includes(user.id)).sort((a, b) => lastOpened(b) - lastOpened(a))
   const openedThisWeek = openers.filter((user) => lastOpened(user) >= now - 7 * DAY)
+  // Days the app was opened, counted like the expense days above
+  const openDays = Object.fromEntries(userDocs.docs.map((userDoc) => [userDoc.id, openDayCount(userDoc.data(), now)]))
+  const openBucket = (user: User) => (staffIds.includes(user.id) ? null : activeBucket(openDays[user.id]))
   const trialEndsAt = (user: User) => user.subscription?.endsAt.getTime() ?? 0
 
   return {
@@ -91,6 +103,9 @@ export async function getUserSegments(): Promise<UserSegments> {
     two_days: recent.filter((user) => bucket(user) === 'two_days').sort((a, b) => lastExpense(b) - lastExpense(a)),
     one_day: recent.filter((user) => bucket(user) === 'one_day').sort((a, b) => lastExpense(b) - lastExpense(a)),
     // Most recently opened first
+    opened_3_days: openers.filter((user) => openBucket(user) === 'active'),
+    opened_2_days: openers.filter((user) => openBucket(user) === 'two_days'),
+    opened_1_day: openers.filter((user) => openBucket(user) === 'one_day'),
     opened_today: openers.filter((user) => istDay(lastOpened(user)) === istDay(now)),
     opened_7_days: openedThisWeek,
     opens_no_logs: openedThisWeek.filter((user) => !times[user.id]?.some((time) => time >= now - 7 * DAY)),
@@ -129,6 +144,22 @@ export async function getActiveDayBuckets(): Promise<ActiveDayBuckets> {
   }
 
   const buckets = Object.values(times).map((userTimes) => activeBucket(activeDayCount(userTimes, now)))
+  return {
+    active: buckets.filter((bucket) => bucket === 'active').length,
+    twoDays: buckets.filter((bucket) => bucket === 'two_days').length,
+    oneDay: buckets.filter((bucket) => bucket === 'one_day').length,
+  }
+}
+
+// Users by number of days they opened the app. HQ staff are left out. Users with no open days are not counted.
+export async function getOpenDayBuckets(): Promise<ActiveDayBuckets> {
+  const now = Date.now()
+  const [userDocs, staffDocs] = await Promise.all([getDocs(collection(db, 'users')), getDocs(collection(db, 'hq_users'))])
+  const staffIds = staffIdsIn(userDocs.docs, staffDocs.docs)
+
+  const buckets = userDocs.docs
+    .filter((userDoc) => !staffIds.includes(userDoc.id))
+    .map((userDoc) => activeBucket(openDayCount(userDoc.data(), now)))
   return {
     active: buckets.filter((bucket) => bucket === 'active').length,
     twoDays: buckets.filter((bucket) => bucket === 'two_days').length,
