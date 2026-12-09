@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+
 type Props<T extends string> = {
-  tabs: { id: T; label: string }[]
+  tabs: { id: T; label: ReactNode }[]
   active: T
   onChange: (id: T) => void
 }
@@ -14,7 +16,7 @@ export default function Tabs<T extends string>({ tabs, active, onChange }: Props
           role="tab"
           aria-selected={tab.id === active}
           onClick={() => onChange(tab.id)}
-          className={`-mb-px border-b-2 py-3 text-sm font-medium ${
+          className={`-mb-px border-b-2 py-3 text-sm font-medium whitespace-nowrap ${
             tab.id === active
               ? 'border-brand-600 text-brand-800'
               : 'border-transparent text-gray-500 hover:text-gray-900'
