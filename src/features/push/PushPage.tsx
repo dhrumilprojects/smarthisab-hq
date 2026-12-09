@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/auth'
 import Card from '../../components/ui/Card'
 import LoadState from '../../components/ui/LoadState'
 import PageHeader from '../../components/ui/PageHeader'
-import type { PushAudience, PushCampaign } from '../../data/types'
+import type { AppLanguage, PushAudience, PushCampaign } from '../../data/types'
 import EligibleUsersTable from './EligibleUsersTable'
 import PushForm from './PushForm'
 import PushHistoryTable from './PushHistoryTable'
@@ -15,7 +15,9 @@ export default function PushPage() {
   const hqUser = useAuth()
   const isAdmin = hqUser?.role === 'admin'
   const [audience, setAudience] = useState<Exclude<PushAudience, 'user'>>('all')
-  const eligible = useEligibleUsers(audience)
+  // Send only to users of one app language (SMA-75). null: any language.
+  const [language, setLanguage] = useState<AppLanguage | null>(null)
+  const eligible = useEligibleUsers(audience, language)
   const campaigns = usePushCampaigns()
   const [openCampaign, setOpenCampaign] = useState<PushCampaign | null>(null)
 
@@ -30,7 +32,13 @@ export default function PushPage() {
         <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div>
             <Card>
-              <PushForm audience={audience} onAudienceChange={setAudience} recipients={eligible.data} />
+              <PushForm
+                audience={audience}
+                onAudienceChange={setAudience}
+                language={language}
+                onLanguageChange={setLanguage}
+                recipients={eligible.data}
+              />
             </Card>
           </div>
           <div>

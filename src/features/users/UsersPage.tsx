@@ -3,13 +3,15 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/auth'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import Chip from '../../components/ui/Chip'
 import Input from '../../components/ui/Input'
 import LoadState from '../../components/ui/LoadState'
 import PageHeader from '../../components/ui/PageHeader'
 import Pagination from '../../components/ui/Pagination'
-import type { User } from '../../data/types'
+import type { AppLanguage, User } from '../../data/types'
 import { useTotalUsers } from '../dashboard/useStats'
 import { formatTime } from './istFormat'
+import { LANGUAGES, languageLabel } from './languageLabels'
 import SegmentChips from './SegmentChips'
 import { ACTIVE_DAY_SEGMENTS, FILTERS, GROUPS, type UserFilter } from './segments'
 import { useFollowUpsDue, useStages } from './useCrm'
@@ -57,14 +59,21 @@ export default function UsersPage() {
   // Search looks in the filter's users, or in every user when no filter is on. Firestore can't match part of a word.
   const [search, setSearch] = useState('')
   const searchText = search.trim().toLowerCase()
-  const allUsers = useAllUsers(!filter && searchText !== '')
+  // The app language (SMA-75). Works on top of the filter and the search. null: any language.
+  const [language, setLanguage] = useState<AppLanguage | null>(null)
+  const narrowed = searchText !== '' || language !== null
+  const allUsers = useAllUsers(!filter && narrowed)
   const listQuery = filter ? filterQuery : allUsers
-  const listUsers = filter === 'my_follow_ups' ? followUps.data : filter ? segments.data?.[filter] : searchText ? allUsers.data : undefined
-  // A filter's or a search's users are all loaded at once, so their pages are cut in the browser
-  const filterUsers = searchText
-    ? listUsers?.filter((user) => user.name.toLowerCase().includes(searchText) || user.email.toLowerCase().includes(searchText))
+  const listUsers = filter === 'my_follow_ups' ? followUps.data : filter ? segments.data?.[filter] : narrowed ? allUsers.data : undefined
+  // A filter's, search's or language's users are all loaded at once, so their pages are cut in the browser
+  const filterUsers = narrowed
+    ? listUsers?.filter(
+        (user) =>
+          (!searchText || user.name.toLowerCase().includes(searchText) || user.email.toLowerCase().includes(searchText)) &&
+          (!language || user.language === language),
+      )
     : listUsers
-  const browserPaged = filter !== null || searchText !== ''
+  const browserPaged = filter !== null || narrowed
   const shownUsers = browserPaged ? filterUsers?.slice((filterPage - 1) * PAGE_SIZE, filterPage * PAGE_SIZE) : data?.users
   const stages = useStages(shownUsers?.map((user) => user.id) ?? [])
   // The open user's panel lives in the URL (/users?user=<id>), so links open it and Back closes it
@@ -89,6 +98,11 @@ export default function UsersPage() {
     setFilterPage(1)
   }
 
+  function changeLanguage(next: AppLanguage | null) {
+    setLanguage(next)
+    setFilterPage(1)
+  }
+
   function confirmDelete(user: User) {
     const confirmed = window.confirm(
       `Delete ${user.name} (${user.email || user.phone || user.id})?\n\n` +
@@ -104,11 +118,14 @@ export default function UsersPage() {
         <PageHeader
           title="Users"
           description={
-            filter
+            (filter
               ? filterSubtitle(filter, filterUsers?.length)
               : searchText
                 ? `${filterUsers?.length ?? '…'} ${filterUsers?.length === 1 ? 'user matches' : 'users match'} “${search.trim()}”`
-                : 'Everyone who has signed up for Smart Hisaab, newest first.'
+                : language
+                  ? `${filterUsers?.length ?? '…'} ${filterUsers?.length === 1 ? 'user uses' : 'users use'} the app in ${languageLabel(language)}`
+                  : 'Everyone who has signed up for Smart Hisaab, newest first.') +
+            (language && (filter || searchText) ? ` · ${languageLabel(language)} only` : '')
           }
         />
         <div className="flex items-center gap-2">
@@ -150,6 +167,17 @@ export default function UsersPage() {
           }}
           onChange={changeFilter}
         />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-gray-500">App language</span>
+          <Chip selected={language === null} onClick={() => changeLanguage(null)}>
+            Any
+          </Chip>
+          {LANGUAGES.map(({ id, label }) => (
+            <Chip key={id} selected={language === id} onClick={() => changeLanguage(id)}>
+              {label}
+            </Chip>
+          ))}
+        </div>
         {filterInfo && (
           <p className="mt-3 text-sm text-gray-500">
             {filterInfo.hint}
@@ -169,7 +197,9 @@ export default function UsersPage() {
             emptyMessage={
               searchText
                 ? `No users match “${search.trim()}”${filterInfo ? ' in this filter' : ''}.`
-                : (filterInfo?.empty ?? (page > 1 ? 'No more users.' : 'No users yet.'))
+                : language
+                  ? `No users${filterInfo ? ' in this filter' : ''} use the app in ${languageLabel(language)} yet.`
+                  : (filterInfo?.empty ?? (page > 1 ? 'No more users.' : 'No users yet.'))
             }
           >
             {(users) => (
