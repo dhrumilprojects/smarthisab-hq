@@ -7,6 +7,7 @@ import SidePanel from '../../components/ui/SidePanel'
 import Textarea from '../../components/ui/Textarea'
 import type { Announcement, AnnouncementInput, AnnouncementStatus } from '../../data/types'
 import { dayKey, formatDate, formatTime, fromDayKey } from '../users/istFormat'
+import AnnouncementViewers from './AnnouncementViewers'
 import { CTA_ROUTES, isVersion, isVersionOlder, STATUS_LABEL, STATUS_TONE } from './announcementLabels'
 import { useSaveAnnouncement, useSetAnnouncementStatus } from './useAnnouncements'
 
@@ -290,6 +291,11 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
           </div>
         )}
       </form>
+      {announcement && announcement.status !== 'draft' && (
+        <div className="px-6 pb-6">
+          <AnnouncementViewers announcementId={announcement.id} />
+        </div>
+      )}
     </SidePanel>
   )
 }

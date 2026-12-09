@@ -7,6 +7,10 @@ export function useAnnouncements() {
   return useQuery({ queryKey: ['announcements'], queryFn: announcementsRepo.getAnnouncements })
 }
 
+export function useAnnouncementViewers(id: string) {
+  return useQuery({ queryKey: ['announcements', id, 'viewers'], queryFn: () => announcementsRepo.getViewers(id) })
+}
+
 export function useSaveAnnouncement() {
   const queryClient = useQueryClient()
   const email = useAuth()?.email ?? ''

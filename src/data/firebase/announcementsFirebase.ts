@@ -1,4 +1,16 @@
-import { collection, doc, getDocs, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore'
+import {
+  collection,
+  doc,
+  documentId,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore'
 import { z } from 'zod'
 import type { AnnouncementsRepo } from '../announcements'
 import { db } from './app'
@@ -25,7 +37,29 @@ const announcementSchema = z.object({
   updatedBy: z.string().nullable().catch(null),
 })
 
+// Written by the app (lib/announcements.ts) when it shows the carousel and when the user leaves it
+const viewerSchema = z.object({
+  appVersion: z.string().catch(''),
+  shownAt: date,
+  result: z.enum(['cta', 'close']).nullable().catch(null),
+  slideIndex: z.number().nullable().catch(null),
+  slideCount: z.number().nullable().catch(null),
+})
+
 const announcements = collection(db, 'announcements')
+
+// Firestore's limit for an `in` query
+const IN_LIMIT = 30
+
+async function getUserNames(ids: string[]) {
+  const names: Record<string, string> = {}
+  for (let i = 0; i < ids.length; i += IN_LIMIT) {
+    const chunk = ids.slice(i, i + IN_LIMIT)
+    const snapshot = await getDocs(query(collection(db, 'users'), where(documentId(), 'in', chunk)))
+    for (const userDoc of snapshot.docs) names[userDoc.id] = String(userDoc.get('name') || '')
+  }
+  return names
+}
 
 export const firebaseAnnouncementsRepo: AnnouncementsRepo = {
   async getAnnouncements() {
@@ -56,5 +90,15 @@ export const firebaseAnnouncementsRepo: AnnouncementsRepo = {
 
   async setStatus(id, status, editorEmail) {
     await updateDoc(doc(announcements, id), { status, updatedAt: serverTimestamp(), updatedBy: editorEmail })
+  },
+
+  async getViewers(id) {
+    const snapshot = await getDocs(query(collection(announcements, id, 'viewers'), orderBy('shownAt', 'desc')))
+    const names = await getUserNames(snapshot.docs.map((viewerDoc) => viewerDoc.id))
+    return snapshot.docs.flatMap((viewerDoc) => {
+      const parsed = viewerSchema.safeParse(viewerDoc.data())
+      if (!parsed.success) return []
+      return [{ userId: viewerDoc.id, name: names[viewerDoc.id] || 'Unnamed user', ...parsed.data }]
+    })
   },
 }

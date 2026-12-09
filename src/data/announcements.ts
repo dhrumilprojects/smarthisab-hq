@@ -1,4 +1,4 @@
-import type { Announcement, AnnouncementInput, AnnouncementStatus } from './types'
+import type { Announcement, AnnouncementInput, AnnouncementStatus, AnnouncementViewer } from './types'
 
 // What's new announcements for the app. Admins write them; the app reads the live ones.
 export type AnnouncementsRepo = {
@@ -7,4 +7,6 @@ export type AnnouncementsRepo = {
   // Creates a draft when `id` is null. Returns the id.
   saveAnnouncement(id: string | null, input: AnnouncementInput, editorEmail: string): Promise<string>
   setStatus(id: string, status: AnnouncementStatus, editorEmail: string): Promise<void>
+  // Everyone the app showed it to, latest first
+  getViewers(id: string): Promise<AnnouncementViewer[]>
 }
