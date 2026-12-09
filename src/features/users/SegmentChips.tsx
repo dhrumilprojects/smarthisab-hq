@@ -16,7 +16,10 @@ export default function SegmentChips({ active, counts, onChange }: Props) {
   const content = (id: UserFilter, label: string) => (
     <>
       {label}
-      {counts[id] !== undefined && <span className="ml-1.5 tabular-nums opacity-70">{counts[id]}</span>}
+      {/* Inherits the pill's colour, so it reads on the selected fill too. Empty filters fade back. */}
+      {counts[id] !== undefined && (
+        <span className={`ml-2 font-normal tabular-nums ${counts[id] === 0 ? 'opacity-40' : 'opacity-70'}`}>{counts[id]}</span>
+      )}
     </>
   )
 
