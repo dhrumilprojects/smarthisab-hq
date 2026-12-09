@@ -2,6 +2,29 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.5.0 (9 Dec 2026)
+
+### New
+
+- **What's new page** (SMA-90). A new What's new item in the sidebar. Admins write the short slides the app shows once after users update it: a title, text and an optional image per slide, which app version it's for, and an optional button that opens a screen in the app. Save it as a draft, then press Go live once that app version is in the Play Store. Archive it when it's no longer needed. Support and sales can view but not edit.
+- **Opened the app on 3+, 2 and 1 days** (SMA-84). The Dashboard shows how many users opened the app on 3 or more, 2, or 1 of the last 14 days, next to the existing counts for logging expenses. The Users page has matching filters.
+- **Search users** (SMA-99). Find a user on the Users page by name or email.
+
+### Changed
+
+- **Users page filters are easier to use** (SMA-91, SMA-92, SMA-93, SMA-95, SMA-96, SMA-98). Filters are grouped into tabs: View, Logged expenses, Opened the app and Needs attention. Each tab has one row of options. The selected filter is filled in green, each filter shows its count, and filters with no users are dimmed. The line under the page title says which filter is on and how many users it shows.
+- **My follow-ups stands out when some are due** (SMA-94), with an amber count.
+
+### Fixed
+
+- **Rent bills in the report export** now show the vendor as the payee instead of a blank (SMA-74).
+- **The users table no longer gets cut off** on the right. It scrolls sideways instead (SMA-97).
+
+### Known issues
+
+- What's new slides only show on app 1.10.0 or newer. For a slide to show, its "From app version" must be 1.10.0 or later.
+- "Opened the app" counts only include users on app 1.8.0 or newer.
+
 ## 1.4.0 (6 Dec 2026)
 
 ### New
