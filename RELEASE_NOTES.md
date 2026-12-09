@@ -9,6 +9,7 @@ The version in use is shown at the bottom of the sidebar. Newest release first.
 - **What's new page** (SMA-90). A new What's new item in the sidebar. Admins write the short slides the app shows once after users update it: a title, text and an optional image per slide, which app version it's for, and an optional button that opens a screen in the app. Save it as a draft, then press Go live once that app version is in the Play Store. Archive it when it's no longer needed. Support and sales can view but not edit.
 - **Opened the app on 3+, 2 and 1 days** (SMA-84). The Dashboard shows how many users opened the app on 3 or more, 2, or 1 of the last 14 days, next to the existing counts for logging expenses. The Users page has matching filters.
 - **Search users** (SMA-99). Find a user on the Users page by name or email.
+- **Who saw each What's new** (SMA-101). Open a live or archived announcement to see how many users were shown it, how many tapped its button and how many closed it, plus a list of those users with the slide they were on.
 
 ### Changed
 
@@ -23,6 +24,7 @@ The version in use is shown at the bottom of the sidebar. Newest release first.
 ### Known issues
 
 - What's new slides only show on app 1.10.0 or newer. For a slide to show, its "From app version" must be 1.10.0 or later.
+- Who saw each What's new only counts users on app 1.10.0 or newer.
 - "Opened the app" counts only include users on app 1.8.0 or newer.
 
 ## 1.4.0 (6 Dec 2026)
