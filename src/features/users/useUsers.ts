@@ -16,6 +16,11 @@ export function useUsers(cursor?: string) {
   })
 }
 
+// Every user, for search. Read only once a search is typed, then kept for 10 minutes.
+export function useAllUsers(enabled: boolean) {
+  return useQuery({ queryKey: ['users', 'all'], queryFn: usersRepo.getAllUsers, staleTime: 10 * 60 * 1000, enabled })
+}
+
 export function useListedUserCount() {
   return useQuery({ queryKey: ['users', 'listedCount'], queryFn: usersRepo.countListedUsers })
 }
