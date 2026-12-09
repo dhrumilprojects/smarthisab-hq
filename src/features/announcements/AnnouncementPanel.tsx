@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -9,10 +9,13 @@ import type { Announcement, AnnouncementInput, AnnouncementStatus } from '../../
 import { dayKey, formatDate, formatTime, fromDayKey } from '../users/istFormat'
 import AnnouncementViewers from './AnnouncementViewers'
 import { CTA_ROUTES, isVersion, isVersionOlder, STATUS_LABEL, STATUS_TONE } from './announcementLabels'
-import { useSaveAnnouncement, useSetAnnouncementStatus } from './useAnnouncements'
+import { useSaveAnnouncement, useSetAnnouncementStatus, useUploadAnnouncementImage } from './useAnnouncements'
 
 // The app shows at most 5 slides in one go
 const MAX_SLIDES = 5
+
+// Big images load slowly on the phones our users have
+const MAX_IMAGE_BYTES = 1024 * 1024
 
 type Props = {
   // null for a new one
@@ -94,18 +97,56 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
   const [form, setForm] = useState(() => toForm(announcement))
   const save = useSaveAnnouncement()
   const setStatus = useSetAnnouncementStatus()
+  const upload = useUploadAnnouncementImage()
+  const fileInput = useRef<HTMLInputElement>(null)
+  // The slide an image is being picked or uploaded for, and what went wrong
+  const [imageSlide, setImageSlide] = useState<number | null>(null)
+  const [imageError, setImageError] = useState<string | null>(null)
   const input = toInput(form)
   const error = problem(input)
   const changed = JSON.stringify(input) !== JSON.stringify(toInput(toForm(announcement)))
   const action = announcement && STATUS_ACTION[announcement.status]
-  const busy = save.isPending || setStatus.isPending
+  const busy = save.isPending || setStatus.isPending || upload.isPending
 
   const update = (change: Partial<Form>) => setForm({ ...form, ...change })
   const updateSlide = (index: number, change: Partial<Form['slides'][number]>) =>
     update({ slides: form.slides.map((slide, i) => (i === index ? { ...slide, ...change } : slide)) })
 
+  const pickImage = (index: number) => {
+    setImageSlide(index)
+    setImageError(null)
+    fileInput.current?.click()
+  }
+
+  const uploadImage = (file: File | undefined) => {
+    if (!file || imageSlide === null) return
+    if (!file.type.startsWith('image/')) return setImageError('Pick an image file (JPG, PNG or WebP).')
+    if (file.size > MAX_IMAGE_BYTES) return setImageError('The image must be 1 MB or smaller.')
+    const index = imageSlide
+    upload.mutate(file, {
+      // The form may have changed while uploading, so update the latest one
+      onSuccess: (url) =>
+        setForm((latest) => ({
+          ...latest,
+          slides: latest.slides.map((slide, i) => (i === index ? { ...slide, imageUrl: url } : slide)),
+        })),
+      onError: (error) => setImageError(`Couldn't upload: ${error.message}`),
+    })
+  }
+
   return (
     <SidePanel label={announcement ? `What's new: ${announcement.slides[0]?.title}` : "New What's new"} onClose={onClose}>
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(event) => {
+          uploadImage(event.target.files?.[0])
+          // So picking the same file again still uploads it
+          event.target.value = ''
+        }}
+      />
       <form
         className="space-y-6 p-6"
         onSubmit={(event) => {
@@ -177,8 +218,19 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
                     onChange={(event) => updateSlide(index, { imageUrl: event.target.value })}
                     placeholder="https://…"
                   />
-                  <span className="text-xs text-gray-500">Shown wide (16:9) above the title.</span>
                 </label>
+                <div className="flex flex-wrap items-center gap-3">
+                  {canEdit && (
+                    <Button type="button" onClick={() => pickImage(index)}>
+                      {upload.isPending && imageSlide === index ? 'Uploading…' : 'Upload image'}
+                    </Button>
+                  )}
+                  <span className="text-xs text-gray-500">Shown wide (16:9) above the title. Up to 1 MB.</span>
+                </div>
+                {imageError && imageSlide === index && <p className="text-sm text-red-600">{imageError}</p>}
+                {slide.imageUrl.startsWith('https://') && (
+                  <img src={slide.imageUrl} alt="" className="aspect-video w-48 rounded-md bg-gray-100 object-cover" />
+                )}
               </div>
             ))}
             {canEdit && form.slides.length < MAX_SLIDES && (

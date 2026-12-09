@@ -9,4 +9,6 @@ export type AnnouncementsRepo = {
   setStatus(id: string, status: AnnouncementStatus, editorEmail: string): Promise<void>
   // Everyone the app showed it to, latest first
   getViewers(id: string): Promise<AnnouncementViewer[]>
+  // Uploads a slide image and returns a public https link the app can show
+  uploadImage(file: File): Promise<string>
 }
