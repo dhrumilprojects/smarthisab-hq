@@ -41,6 +41,9 @@ export type UserSegment =
   | 'active'
   | 'two_days'
   | 'one_day'
+  | 'opened_3_days'
+  | 'opened_2_days'
+  | 'opened_1_day'
   | 'opened_today'
   | 'opened_7_days'
   | 'opens_no_logs'
@@ -49,7 +52,7 @@ export type UserSegment =
   | 'not_activated'
   | 'trial_ending'
 
-// Users by active days (IST) in the last 14. Each user is in one count.
+// Users by active days (IST) in the last 14, either days with an expense or days the app was opened. Each user is in one count.
 export type ActiveDayBuckets = { active: number; twoDays: number; oneDay: number }
 
 // Users in each segment, in the order the list shows them

@@ -4,7 +4,7 @@ import type { UserSegment } from '../../data/types'
 export type UserFilter = 'my_follow_ups' | UserSegment
 
 // Counted the same as on the Dashboard, so "Do not contact" users are not hidden from these
-export const ACTIVE_DAY_SEGMENTS: UserSegment[] = ['active', 'two_days', 'one_day']
+export const ACTIVE_DAY_SEGMENTS: UserSegment[] = ['active', 'two_days', 'one_day', 'opened_3_days', 'opened_2_days', 'opened_1_day']
 
 // Filter chips on the Users page, in display order
 export const FILTERS: { id: UserFilter; label: string; hint: string; empty: string }[] = [
@@ -31,6 +31,24 @@ export const FILTERS: { id: UserFilter; label: string; hint: string; empty: stri
     label: '1 day',
     hint: 'Logged expenses on exactly 1 day in the last 14. Same count as the Dashboard.',
     empty: 'No users active on exactly 1 day.',
+  },
+  {
+    id: 'opened_3_days',
+    label: 'Opened 3+ days',
+    hint: 'Opened the app on 3 or more different days in the last 14, most recent first. Same count as the Dashboard. Needs app 1.8.0 or newer.',
+    empty: 'No one opened the app on 3 or more days.',
+  },
+  {
+    id: 'opened_2_days',
+    label: 'Opened 2 days',
+    hint: 'Opened the app on exactly 2 different days in the last 14, most recent first. Same count as the Dashboard. Needs app 1.8.0 or newer.',
+    empty: 'No one opened the app on exactly 2 days.',
+  },
+  {
+    id: 'opened_1_day',
+    label: 'Opened 1 day',
+    hint: 'Opened the app on exactly 1 day in the last 14, most recent first. Same count as the Dashboard. Needs app 1.8.0 or newer.',
+    empty: 'No one opened the app on exactly 1 day.',
   },
   {
     id: 'opened_today',
