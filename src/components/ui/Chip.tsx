@@ -15,8 +15,8 @@ export default function Chip({ selected, onClick, disabled, children }: Props) {
       aria-pressed={selected}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-full border px-3 py-1 text-sm font-medium disabled:cursor-default ${
-        selected ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-gray-300 text-gray-600 enabled:hover:bg-gray-50'
+      className={`rounded-full border px-3 py-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-default ${
+        selected ? 'border-brand-600 bg-brand-600 text-white' : 'border-gray-300 text-gray-600 enabled:hover:bg-gray-50'
       }`}
     >
       {children}
