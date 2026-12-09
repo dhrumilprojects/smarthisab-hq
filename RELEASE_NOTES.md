@@ -2,6 +2,16 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.6.0 (9 Dec 2026)
+
+### New
+
+- **Upload a slide image** (SMA-102). On the What's new page, each slide has an Upload image button next to its image link. Pick an image (up to 1 MB) and HQ uploads it and fills in the link for you. You no longer need to upload it somewhere else first.
+
+### Known issues
+
+- Image uploads stop working on 8 Jan 2027 unless the storage settings are updated before then. After that date, uploaded images also stop showing in the app.
+
 ## 1.5.0 (9 Dec 2026)
 
 ### New
