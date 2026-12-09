@@ -270,3 +270,16 @@ export type Announcement = {
 
 // What the editor saves. Status, updatedAt and updatedBy are set by the repo.
 export type AnnouncementInput = Omit<Announcement, 'id' | 'status' | 'updatedAt' | 'updatedBy'>
+
+// A user the app showed an announcement to, and how they left it (SMA-101).
+// 'cta' tapped its button, 'close' closed the carousel, null closed the app with it open.
+export type AnnouncementViewer = {
+  userId: string
+  name: string
+  appVersion: string
+  shownAt: Date | null
+  result: 'cta' | 'close' | null
+  // The carousel slide they were on (from 0) and how many it had
+  slideIndex: number | null
+  slideCount: number | null
+}

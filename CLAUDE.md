@@ -59,7 +59,7 @@ src/
 - Real-time updates use `subscribe(filter, callback) => unsubscribe`.
 - Sensitive writes go through Cloud Functions.
 - HQ reads the app's collections but writes only its own: `crm_contacts/{userId}` (stage, owner, tags, follow-up, last contacted) and its `notes` subcollection. No doc means stage New.
-- HQ also writes `announcements/{id}`: the What's new slides the app shows after an update (admins only). The app reads only `status: 'live'` ones, with the same fields, in `lib/announcements.ts`. Button routes in `features/announcements/announcementLabels.ts` must match `CTA_ROUTES` in the app's `lib/whats-new.ts`.
+- HQ also writes `announcements/{id}`: the What's new slides the app shows after an update (admins only). The app reads only `status: 'live'` ones, with the same fields, in `lib/announcements.ts`. Button routes in `features/announcements/announcementLabels.ts` must match `CTA_ROUTES` in the app's `lib/whats-new.ts`. The app records who saw each one in `announcements/{id}/viewers/{userId}` (`result`: `cta`, `close` or null); HQ only reads it.
 - Push history lives in `push_campaigns/{pushId}` with a `recipients/{userId}` subcollection. Only Cloud Functions write it (`hqSendPush`, `hqSendPushCampaign`, and `markPushOpened` when a user taps a push); HQ only reads it.
 
 ## Components
