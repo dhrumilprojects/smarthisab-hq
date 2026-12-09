@@ -72,9 +72,11 @@ export const firebaseUsersRepo: UsersRepo = {
 
   // Sorted here, not with orderBy, so users without createdAt are kept (they go last)
   async getAllUsers() {
-    const snapshot = await getDocs(collection(db, 'users'))
+    const [snapshot, subscriptionDocs] = await Promise.all([getDocs(collection(db, 'users')), getDocs(collection(db, 'subscriptions'))])
+    // Subscription doc IDs are user IDs
+    const subscriptions = Object.fromEntries(subscriptionDocs.docs.map((subscription) => [subscription.id, subscription.data()]))
     return snapshot.docs
-      .map((userDoc) => toUser(userDoc.id, userDoc.data(), undefined))
+      .map((userDoc) => toUser(userDoc.id, userDoc.data(), subscriptions[userDoc.id]))
       .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
   },
 

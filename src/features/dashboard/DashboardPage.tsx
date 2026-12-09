@@ -7,6 +7,7 @@ import TrialsEndingList from './TrialsEndingList'
 import {
   useActiveDayBuckets,
   useNewUsersThisMonth,
+  useOpenDayBuckets,
   usePaidSubscribers,
   useSignupsPerDay,
   useTotalUsers,
@@ -24,6 +25,7 @@ export default function DashboardPage() {
   const signups = useSignupsPerDay(30)
   const trialsEnding = useTrialsEnding(7)
   const buckets = useActiveDayBuckets()
+  const openBuckets = useOpenDayBuckets()
 
   return (
     <>
@@ -127,6 +129,48 @@ export default function DashboardPage() {
           icon={
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
               <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          }
+        />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Opened app on 3+ days (last 14)"
+          to="/users?filter=opened_3_days"
+          value={openBuckets.data?.active}
+          loading={openBuckets.isPending}
+          error={openBuckets.isError}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path d="M11 18h2" />
+            </svg>
+          }
+        />
+        <StatCard
+          label="Opened app on 2 days (last 14)"
+          to="/users?filter=opened_2_days"
+          value={openBuckets.data?.twoDays}
+          loading={openBuckets.isPending}
+          error={openBuckets.isError}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path d="M11 18h2" />
+            </svg>
+          }
+        />
+        <StatCard
+          label="Opened app on 1 day (last 14)"
+          to="/users?filter=opened_1_day"
+          value={openBuckets.data?.oneDay}
+          loading={openBuckets.isPending}
+          error={openBuckets.isError}
+          icon={
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5">
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path d="M11 18h2" />
             </svg>
           }
         />

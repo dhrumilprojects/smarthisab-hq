@@ -59,6 +59,7 @@ src/
 - Real-time updates use `subscribe(filter, callback) => unsubscribe`.
 - Sensitive writes go through Cloud Functions.
 - HQ reads the app's collections but writes only its own: `crm_contacts/{userId}` (stage, owner, tags, follow-up, last contacted) and its `notes` subcollection. No doc means stage New.
+- HQ also writes `announcements/{id}`: the What's new slides the app shows after an update (admins only). The app reads only `status: 'live'` ones, with the same fields, in `lib/announcements.ts`. Button routes in `features/announcements/announcementLabels.ts` must match `CTA_ROUTES` in the app's `lib/whats-new.ts`. The app records who saw each one in `announcements/{id}/viewers/{userId}` (`result`: `cta`, `close` or null); HQ only reads it.
 - Push history lives in `push_campaigns/{pushId}` with a `recipients/{userId}` subcollection. Only Cloud Functions write it (`hqSendPush`, `hqSendPushCampaign`, and `markPushOpened` when a user taps a push); HQ only reads it.
 
 ## Components
@@ -80,9 +81,20 @@ One-line messages with a prefix:
 - `enhancement:` improvement to something that exists
 - `fix:` bug fix
 
+## Workflow
+
+Every change, however small, goes through a Linear issue and a PR. This is a standing request to commit and open PRs, so don't wait to be asked.
+
+1. **Linear issue first.** Find the matching issue in Linear (search before creating). If there is none, create one in the SMA team with a short description, then work against it.
+2. **Branch from `development`**, named `<type>/SMA-<n>-<short-slug>` (e.g. `feature/SMA-70-last-opened`, `fix/SMA-74-report-rent-payee`).
+3. **Commit when the work is done**, with a one-line message ending in the issue ID: `fix: show the vendor as payee for rent bills (SMA-74)`.
+4. **Push and open a PR into `development`** (never `main`) with `gh pr create --base development`. Link the Linear issue in the PR body.
+5. Don't merge the PR.
+
 ## Releases
 
 - The version lives in `package.json` only and shows in the sidebar.
+- **The version number comes from Linear, never from git history.** Each issue in a release carries an `HQ x.y.z` label. Read the labels on the issues going out and use that version. If they disagree or are missing, ask before bumping.
 - Every release adds an entry at the top of `RELEASE_NOTES.md` (New, Fixed, Known issues), written for the HQ team, not developers.
 - Release steps: bump with `npm version <x.y.z> --no-git-tag-version`, update the notes, commit both as `release: vX.Y.Z`, then `npm run deploy`.
 

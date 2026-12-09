@@ -41,6 +41,9 @@ export type UserSegment =
   | 'active'
   | 'two_days'
   | 'one_day'
+  | 'opened_3_days'
+  | 'opened_2_days'
+  | 'opened_1_day'
   | 'opened_today'
   | 'opened_7_days'
   | 'opens_no_logs'
@@ -49,7 +52,7 @@ export type UserSegment =
   | 'not_activated'
   | 'trial_ending'
 
-// Users by active days (IST) in the last 14. Each user is in one count.
+// Users by active days (IST) in the last 14, either days with an expense or days the app was opened. Each user is in one count.
 export type ActiveDayBuckets = { active: number; twoDays: number; oneDay: number }
 
 // Users in each segment, in the order the list shows them
@@ -236,4 +239,47 @@ export type PushRecipient = {
   name: string
   phones: number
   openedAt: Date | null
+}
+
+// What's new content the app shows after an update (SMA-89, SMA-90)
+export type AnnouncementStatus = 'draft' | 'live' | 'archived'
+
+export type AnnouncementSlide = {
+  title: string
+  body: string
+  imageUrl: string | null
+}
+
+export type Announcement = {
+  id: string
+  status: AnnouncementStatus
+  // The first app version that has the feature ("1.10.0"). Older versions never show it.
+  minAppVersion: string
+  // The app stops showing it after this version
+  maxAppVersion: string | null
+  // Higher shows first when a user has several to see
+  priority: number
+  startAt: Date | null
+  endAt: Date | null
+  slides: AnnouncementSlide[]
+  // Button on the last slide that opens a screen in the app
+  cta: { label: string; route: string } | null
+  updatedAt: Date | null
+  updatedBy: string | null
+}
+
+// What the editor saves. Status, updatedAt and updatedBy are set by the repo.
+export type AnnouncementInput = Omit<Announcement, 'id' | 'status' | 'updatedAt' | 'updatedBy'>
+
+// A user the app showed an announcement to, and how they left it (SMA-101).
+// 'cta' tapped its button, 'close' closed the carousel, null closed the app with it open.
+export type AnnouncementViewer = {
+  userId: string
+  name: string
+  appVersion: string
+  shownAt: Date | null
+  result: 'cta' | 'close' | null
+  // The carousel slide they were on (from 0) and how many it had
+  slideIndex: number | null
+  slideCount: number | null
 }

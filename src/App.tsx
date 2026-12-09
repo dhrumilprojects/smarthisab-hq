@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useAuth } from './auth/auth'
 import AppLayout from './components/layout/AppLayout'
 import ActivityPage from './features/activity/ActivityPage'
+import AnnouncementsPage from './features/announcements/AnnouncementsPage'
 import DashboardPage from './features/dashboard/DashboardPage'
 import LoginPage from './features/login/LoginPage'
 import PushPage from './features/push/PushPage'
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/users" element={<UsersPage />} />
         <Route path="/activity" element={<ActivityPage />} />
         <Route path="/push" element={<PushPage />} />
+        <Route path="/whats-new" element={<AnnouncementsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
