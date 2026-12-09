@@ -33,7 +33,6 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
         'Name',
         'Subscription',
         'Stage',
-        'Email',
         'Phone',
         'Joined',
         'Last opened',
@@ -53,9 +52,17 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
           <td className="px-5 py-3">
             <div className="flex items-center gap-3">
               <Avatar name={user.name} />
-              <span title={user.name} className="max-w-40 truncate font-medium text-gray-900">
-                {user.name}
-              </span>
+              {/* Email sits under the name instead of in its own column, so the table fits a laptop screen */}
+              <div className="min-w-0">
+                <p title={user.name} className="max-w-48 truncate font-medium text-gray-900">
+                  {user.name}
+                </p>
+                {user.email && (
+                  <p title={user.email} className="max-w-48 truncate text-xs text-gray-500">
+                    {user.email}
+                  </p>
+                )}
+              </div>
             </div>
           </td>
           <td className="px-5 py-3">
@@ -67,11 +74,6 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
             ) : (
               <div className="h-5 w-16 animate-pulse rounded-full bg-gray-100" />
             )}
-          </td>
-          <td className="px-5 py-3 text-gray-600">
-            <span title={user.email} className="block max-w-64 truncate">
-              {user.email || '—'}
-            </span>
           </td>
           <td className="px-5 py-3 whitespace-nowrap text-gray-600">
             {user.phone ? (
