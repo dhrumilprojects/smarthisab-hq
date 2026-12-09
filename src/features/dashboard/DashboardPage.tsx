@@ -4,6 +4,7 @@ import PageHeader from '../../components/ui/PageHeader'
 import SignupsChart from './SignupsChart'
 import StatCard from './StatCard'
 import TrialsEndingList from './TrialsEndingList'
+import UsageSection from './UsageSection'
 import {
   useActiveDayBuckets,
   useNewUsersThisMonth,
@@ -12,6 +13,7 @@ import {
   useSignupsPerDay,
   useTotalUsers,
   useTrialsEnding,
+  useUsageTotals,
   useUsersOnTrial,
 } from './useStats'
 
@@ -26,6 +28,7 @@ export default function DashboardPage() {
   const trialsEnding = useTrialsEnding(7)
   const buckets = useActiveDayBuckets()
   const openBuckets = useOpenDayBuckets()
+  const usage = useUsageTotals()
 
   return (
     <>
@@ -88,7 +91,9 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <UsageSection totals={usage.data} loading={usage.isPending} error={usage.isError} />
+
+      <div className="mt-8 grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <SignupsChart data={signups.data} loading={signups.isPending} error={signups.isError} />
         </div>

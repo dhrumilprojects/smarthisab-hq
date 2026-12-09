@@ -1,4 +1,4 @@
-import type { ActiveDayBuckets, DailyCount } from './types'
+import type { ActiveDayBuckets, DailyCount, UsageTotals } from './types'
 
 export type StatsRepo = {
   getTotalUsers(): Promise<number>
@@ -12,4 +12,6 @@ export type StatsRepo = {
   getOpenDayBuckets(): Promise<ActiveDayBuckets>
   // One entry per day, oldest first, ending today
   getSignupsPerDay(days: number): Promise<DailyCount[]>
+  // Money and records users have added. HQ staff are not counted.
+  getUsageTotals(): Promise<UsageTotals>
 }

@@ -35,3 +35,7 @@ export function useActiveDayBuckets() {
 export function useOpenDayBuckets() {
   return useQuery({ queryKey: ['stats', 'openDayBuckets'], queryFn: statsRepo.getOpenDayBuckets })
 }
+
+export function useUsageTotals() {
+  return useQuery({ queryKey: ['stats', 'usageTotals'], queryFn: statsRepo.getUsageTotals })
+}
