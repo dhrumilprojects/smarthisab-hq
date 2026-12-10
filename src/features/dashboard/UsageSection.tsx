@@ -41,7 +41,6 @@ const peopleIcon = (
 
 // Money and records users have added in the app. HQ staff accounts are left out.
 export default function UsageSection({ totals, loading, error }: Props) {
-  const month = new Date().toLocaleString('en-IN', { month: 'short' })
   const card = { loading, error }
 
   return (
@@ -75,10 +74,10 @@ export default function UsageSection({ totals, loading, error }: Props) {
           Projects, expenses, payments and people added
         </StatCard>
         <StatCard label="Expenses added this month" value={totals?.expensesThisMonth} icon={calendarIcon} {...card}>
-          Since 1 {month}
+          Since the 1st
         </StatCard>
         <StatCard label="Actions this month" value={totals?.actionsThisMonth} icon={calendarIcon} {...card}>
-          Since 1 {month}
+          Since the 1st
         </StatCard>
         <StatCard
           label="Vendors and labourers added"
