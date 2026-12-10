@@ -5,6 +5,7 @@ import Button from '../../components/ui/Button'
 import Table from '../../components/ui/Table'
 import type { CrmStage, User } from '../../data/types'
 import DownloadReportButton from './DownloadReportButton'
+import { languageLabel } from './languageLabels'
 import LastOpened from './LastOpened'
 import StageBadge from './StageBadge'
 import SubscriptionBadge from './SubscriptionBadge'
@@ -36,6 +37,7 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
         'Phone',
         'Joined',
         'Last opened',
+        'Language',
         ...(canDownload ? ['Report'] : []),
         ...(onDelete ? [''] : []),
       ]}
@@ -90,6 +92,7 @@ export default function UsersTable({ users, stages, onOpen, selectedId, onDelete
           <td className="px-5 py-3 whitespace-nowrap text-gray-600">
             <LastOpened date={user.lastActiveAt} version={user.appVersion} now={now} />
           </td>
+          <td className="px-5 py-3 whitespace-nowrap text-gray-600">{languageLabel(user.language)}</td>
           {canDownload && (
             <td className="px-5 py-3">
               <DownloadReportButton user={user} iconOnly />

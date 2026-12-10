@@ -10,9 +10,13 @@ type Props = {
   error: boolean
   // Makes the whole card a link
   to?: string
+  // Shows the value in rupees, rounded
+  money?: boolean
+  // A short line under the value
+  children?: ReactNode
 }
 
-export default function StatCard({ label, value, icon, loading, error, to }: Props) {
+export default function StatCard({ label, value, icon, loading, error, to, money = false, children }: Props) {
   const card = (
     <Card padded>
       <div className="flex items-center justify-between">
@@ -25,7 +29,13 @@ export default function StatCard({ label, value, icon, loading, error, to }: Pro
       ) : error ? (
         <p className="mt-3 text-sm text-red-600">Couldn't load</p>
       ) : (
-        <p className="mt-3 text-3xl font-semibold tracking-tight text-gray-900">{value?.toLocaleString('en-IN')}</p>
+        <>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-gray-900">
+            {value !== undefined &&
+              (money ? `₹${Math.round(value).toLocaleString('en-IN')}` : value.toLocaleString('en-IN'))}
+          </p>
+          {children && <p className="mt-1 text-sm text-gray-500">{children}</p>}
+        </>
       )}
     </Card>
   )

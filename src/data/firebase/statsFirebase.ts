@@ -2,6 +2,7 @@ import { collection, getCountFromServer, query, Timestamp, where, type Query } f
 import type { StatsRepo } from '../stats'
 import { db } from './app'
 import { getActiveDayBuckets, getOpenDayBuckets } from './segmentsFirebase'
+import { getUsageTotals } from './usageFirebase'
 
 // The mobile app stores users.createdAt as an ISO string, so date filters compare ISO strings
 async function count(q: Query) {
@@ -40,6 +41,7 @@ export const firebaseStatsRepo: StatsRepo = {
 
   getActiveDayBuckets,
   getOpenDayBuckets,
+  getUsageTotals,
 
   // One count query per day keeps the cost flat no matter how many people sign up
   getSignupsPerDay(days) {

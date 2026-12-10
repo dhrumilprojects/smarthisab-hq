@@ -25,7 +25,12 @@ export type User = {
   lastActiveAt: Date | null
   // App version at that open ("1.8.5"). null on app versions before it was recorded.
   appVersion: string | null
+  // The app's language (SMA-75). Users who never saved one see Hindi (Hinglish).
+  language: AppLanguage
 }
+
+// hi-Latn: Hindi (Hinglish), the default. en: English.
+export type AppLanguage = 'hi-Latn' | 'en'
 
 export type UsersPage = {
   users: User[]
@@ -54,6 +59,27 @@ export type UserSegment =
 
 // Users by active days (IST) in the last 14, either days with an expense or days the app was opened. Each user is in one count.
 export type ActiveDayBuckets = { active: number; twoDays: number; oneDay: number }
+
+// A rupee total and how many records make it up
+export type AmountTotal = { amount: number; count: number }
+
+// What users have recorded in the app, all time unless the name says otherwise. HQ staff are not counted.
+export type UsageTotals = {
+  expenses: AmountTotal
+  // Client payments on projects
+  income: AmountTotal
+  // Payments against expense bills, to vendors and labour
+  billsPaid: AmountTotal
+  // amount is the projects' quotation value
+  projects: AmountTotal
+  vendors: number
+  labours: number
+  // Every project, expense, payment, vendor and labourer added
+  actions: number
+  // Since the 1st of this month (IST)
+  expensesThisMonth: number
+  actionsThisMonth: number
+}
 
 // Users in each segment, in the order the list shows them
 export type UserSegments = Record<UserSegment, User[]>
