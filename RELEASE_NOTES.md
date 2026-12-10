@@ -2,6 +2,17 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.6.1 (10 Dec 2026)
+
+### New
+
+- **What users have recorded** (SMA-105). A new section on the Dashboard, under the user counts. It shows the total money users have logged as expenses, client payments received, bills paid to vendors and labour, and project value, each with how many entries make it up. It also shows total actions (projects, expenses, payments, vendors and labourers added), expenses and actions added this month, and how many vendors and labourers users have added. HQ staff accounts are left out.
+- **App language** (SMA-103). The Users page has a Language column, Hindi (Hinglish) or English, and App language options to show only users of one language. On the Push page you can send a push only to users of one language. Users on older app versions count as Hindi (Hinglish).
+
+### Known issues
+
+- Push history doesn't show which language a push was sent to.
+
 ## 1.6.0 (9 Dec 2026)
 
 ### New
