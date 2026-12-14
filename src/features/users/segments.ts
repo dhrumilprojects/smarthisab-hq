@@ -11,7 +11,7 @@ export type FilterGroup = 'view' | 'logged' | 'opened' | 'attention'
 
 export const GROUPS: { id: FilterGroup; label: string; window?: string }[] = [
   { id: 'view', label: 'View' },
-  { id: 'logged', label: 'Logged expenses', window: 'Last 14 days' },
+  { id: 'logged', label: 'Added records', window: 'Last 14 days' },
   { id: 'opened', label: 'Opened the app', window: 'Last 14 days' },
   { id: 'attention', label: 'Needs attention' },
 ]
@@ -29,21 +29,21 @@ export const FILTERS: { id: UserFilter; group: FilterGroup; label: string; hint:
     id: 'active',
     group: 'logged',
     label: '3+ days',
-    hint: 'Logged expenses on 3 or more different days in the last 14. Same count as the Dashboard.',
+    hint: 'Added an expense, payment, project, vendor or labourer on 3 or more different days in the last 14. Same count as the Dashboard.',
     empty: 'No active users right now.',
   },
   {
     id: 'two_days',
     group: 'logged',
     label: '2 days',
-    hint: 'Logged expenses on exactly 2 different days in the last 14. Same count as the Dashboard.',
+    hint: 'Added an expense, payment, project, vendor or labourer on exactly 2 different days in the last 14. Same count as the Dashboard.',
     empty: 'No users active on exactly 2 days.',
   },
   {
     id: 'one_day',
     group: 'logged',
     label: '1 day',
-    hint: 'Logged expenses on exactly 1 day in the last 14. Same count as the Dashboard.',
+    hint: 'Added an expense, payment, project, vendor or labourer on exactly 1 day in the last 14. Same count as the Dashboard.',
     empty: 'No users active on exactly 1 day.',
   },
   {
@@ -85,8 +85,8 @@ export const FILTERS: { id: UserFilter; group: FilterGroup; label: string; hint:
     id: 'opens_no_logs',
     group: 'attention',
     label: "Opens, doesn't log",
-    hint: 'Opened the app in the last 7 days but logged no expense in that time. Needs app 1.8.0 or newer.',
-    empty: 'Everyone who opened the app this week also logged an expense.',
+    hint: 'Opened the app in the last 7 days but added nothing (no expense, payment, project, vendor or labourer) in that time. Needs app 1.8.0 or newer.',
+    empty: 'Everyone who opened the app this week also added something.',
   },
   {
     id: 'stopped_opening',
@@ -99,7 +99,7 @@ export const FILTERS: { id: UserFilter; group: FilterGroup; label: string; hint:
     id: 'inactive',
     group: 'attention',
     label: 'Inactive 7+ days',
-    hint: 'Have logged expenses before, but none in the last 7 days. Most recently active first.',
+    hint: 'Have logged an expense before, but added nothing in the last 7 days. Most recently active first.',
     empty: 'No inactive users.',
   },
   {
