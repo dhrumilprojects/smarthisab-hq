@@ -31,9 +31,18 @@ const announcementSchema = z.object({
   startAt: date,
   endAt: date,
   slides: z.array(
-    z.object({ title: z.string(), body: z.string(), imageUrl: z.string().nullable().catch(null) }),
+    z.object({
+      title: z.string(),
+      body: z.string(),
+      titleEn: z.string().nullable().catch(null),
+      bodyEn: z.string().nullable().catch(null),
+      imageUrl: z.string().nullable().catch(null),
+    }),
   ),
-  cta: z.object({ label: z.string(), route: z.string() }).nullable().catch(null),
+  cta: z
+    .object({ label: z.string(), labelEn: z.string().nullable().catch(null), route: z.string() })
+    .nullable()
+    .catch(null),
   updatedAt: date,
   updatedBy: z.string().nullable().catch(null),
 })

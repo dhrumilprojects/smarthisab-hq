@@ -270,9 +270,13 @@ export type PushRecipient = {
 // What's new content the app shows after an update (SMA-89, SMA-90)
 export type AnnouncementStatus = 'draft' | 'live' | 'archived'
 
+// title and body are Hinglish, shown by every app version. The English ones are for users
+// who picked English in app 2.0.0 or later; null means they see the Hinglish (SMA-108).
 export type AnnouncementSlide = {
   title: string
   body: string
+  titleEn: string | null
+  bodyEn: string | null
   imageUrl: string | null
 }
 
@@ -289,7 +293,7 @@ export type Announcement = {
   endAt: Date | null
   slides: AnnouncementSlide[]
   // Button on the last slide that opens a screen in the app
-  cta: { label: string; route: string } | null
+  cta: { label: string; labelEn: string | null; route: string } | null
   updatedAt: Date | null
   updatedBy: string | null
 }
