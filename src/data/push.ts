@@ -1,4 +1,4 @@
-import type { PushAudience, PushCampaign, PushRecipient } from './types'
+import type { ActivationResult, PushAudience, PushCampaign, PushRecipient } from './types'
 
 // Push notifications HQ sends to app users, and their history
 export type PushRepo = {
@@ -13,4 +13,6 @@ export type PushRepo = {
   getCampaigns(): Promise<PushCampaign[]>
   // Everyone the push went to: who opened it first (latest first), then by name
   getRecipients(pushId: string): Promise<PushRecipient[]>
+  // Everyone in the new-user push test who was sent the push or held back, with what they added after
+  getActivationResults(): Promise<ActivationResult[]>
 }

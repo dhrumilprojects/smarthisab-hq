@@ -57,3 +57,7 @@ export function usePushCampaigns() {
 export function usePushRecipients(pushId: string) {
   return useQuery({ queryKey: ['push', pushId, 'recipients'], queryFn: () => pushRepo.getRecipients(pushId) })
 }
+
+export function useActivationResults() {
+  return useQuery({ queryKey: ['push', 'activation'], queryFn: pushRepo.getActivationResults })
+}

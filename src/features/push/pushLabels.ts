@@ -12,7 +12,8 @@ export const AUDIENCES: { id: Exclude<PushAudience, 'user'>; label: string; hint
   { id: 'stopped_opening', label: 'Stopped opening 7+ days', hint: 'Last opened the app more than 7 days ago.' },
 ]
 
-export function audienceLabel(audience: PushAudience) {
+export function audienceLabel(audience: PushCampaign['audience']) {
+  if (audience === 'activation_24h') return 'New, nothing added (auto)'
   return AUDIENCES.find((a) => a.id === audience)?.label ?? 'One user'
 }
 

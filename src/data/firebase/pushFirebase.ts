@@ -1,8 +1,11 @@
-import { collection, getDocs, limit, orderBy, query, Timestamp } from 'firebase/firestore'
+import { collection, getDocs, limit, orderBy, query, Timestamp, where } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
 import { z } from 'zod'
 import type { PushRepo } from '../push'
+import { RECORD_COLLECTIONS } from './activityFirebase'
 import { db, functions } from './app'
+
+const DAY = 24 * 60 * 60 * 1000
 
 // Written only by the Cloud Functions in the app repo (functions/src/index.ts)
 const campaignSchema = z.object({
@@ -18,6 +21,7 @@ const campaignSchema = z.object({
     'opens_no_logs',
     'stopped_opening',
     'user',
+    'activation_24h',
   ]),
   userId: z.string().nullable().catch(null),
   userName: z.string().nullable().catch(null),
@@ -35,6 +39,39 @@ const recipientSchema = z.object({
   phones: z.number(),
   openedAt: z.instanceof(Timestamp).nullable().catch(null),
 })
+
+// Set on users/{uid} by the Cloud Functions at the planned send time (SMA-112)
+const activationSchema = z.object({
+  activationPushResult: z.enum(['sent', 'held_back']),
+  activationPushScheduledFor: z.instanceof(Timestamp),
+})
+
+// What the user added in the 24 hours after the planned send time
+async function addedAfter(userId: string, plannedAt: Timestamp) {
+  const end = Timestamp.fromMillis(plannedAt.toMillis() + DAY)
+  const added = await Promise.all(
+    RECORD_COLLECTIONS.map(async (name) => {
+      // Same index as the user's activity log: userId, then createdAt newest first
+      const snapshot = await getDocs(
+        query(
+          collection(db, name),
+          where('userId', '==', userId),
+          where('createdAt', '>=', plannedAt),
+          where('createdAt', '<', end),
+          orderBy('createdAt', 'desc'),
+        ),
+      )
+      // Payments against an expense are money paid out, not client payments
+      const docs = name === 'payments' ? snapshot.docs.filter((d) => !d.get('expenseId')) : snapshot.docs
+      return { name, any: docs.length > 0 }
+    }),
+  )
+  return {
+    finished: end.toMillis() <= Date.now(),
+    addedExpenseOrIncome: added.some(({ name, any }) => any && (name === 'expenses' || name === 'payments')),
+    addedAnything: added.some(({ any }) => any),
+  }
+}
 
 export const firebasePushRepo: PushRepo = {
   // Sends through a Cloud Function: only the server may call Expo, and it saves the history
@@ -67,5 +104,26 @@ export const firebasePushRepo: PushRepo = {
         (a, b) =>
           (b.openedAt?.getTime() ?? 0) - (a.openedAt?.getTime() ?? 0) || a.name.localeCompare(b.name),
       )
+  },
+
+  async getActivationResults() {
+    const snapshot = await getDocs(
+      query(collection(db, 'users'), where('activationPushResult', 'in', ['sent', 'held_back'])),
+    )
+    return Promise.all(
+      snapshot.docs.flatMap((userDoc) => {
+        const parsed = activationSchema.safeParse(userDoc.data())
+        if (!parsed.success) return []
+        const { activationPushResult, activationPushScheduledFor } = parsed.data
+        return [
+          addedAfter(userDoc.id, activationPushScheduledFor).then((added) => ({
+            userId: userDoc.id,
+            group: activationPushResult,
+            plannedAt: activationPushScheduledFor.toDate(),
+            ...added,
+          })),
+        ]
+      }),
+    )
   },
 }
