@@ -2,6 +2,19 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.8.0 (14 Dec 2026)
+
+### New
+
+- **Automatic push for new users who haven't started** (SMA-112). New users who still haven't added an expense or a client payment about a day after sign-up now get one push, once, at 10:05 AM or 7:05 PM. It's in their app language. It suggests adding a first project, or a first expense if they already have a project. Users marked Do not contact never get it. Nobody in HQ needs to send it.
+  - It shows in the Push page history as **New, nothing added (auto)**, sent by **Automatic**, with opens counted like any other push.
+- **Did it work?** A new section on the Push page compares users who got the push with a held-back 20% who passed the same checks but got nothing. For each group it shows the share who added an expense or payment, and the share who added anything, in the 24 hours after the planned send time. Results start after the first send and need at least 20 held-back users before they mean much.
+
+### Known issues
+
+- Tapping the push opens the app's Home screen, not New Project or Add Expense. The next app update fixes this (SMA-113). Results from before that update may make the push look a little weaker than it is.
+- Only users who allowed notifications can get the push. Many brand-new users haven't yet, so the groups may stay small at first.
+
 ## 1.7.2 (14 Dec 2026)
 
 ### Fixed
