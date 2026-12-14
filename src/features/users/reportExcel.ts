@@ -261,7 +261,7 @@ export async function downloadReport(userName: string, rows: ReportRow[]) {
 
   const notes = [
     'Cash in hand = Received from client − Paid out. Red means more has been paid out than received.',
-    'Paid = payments recorded against an expense, or its advance if no payments are recorded yet (same as the app).',
+    'Paid = the advance on an expense plus every payment recorded against it (same as the app).',
     `Last 7 days = ${formatDate(weekStart)} to ${formatDate(today)}, by each payment's own date. An advance counts on the expense's date.`,
   ]
   notes.forEach((note, i) => {

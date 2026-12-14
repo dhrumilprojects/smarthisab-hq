@@ -125,13 +125,13 @@ export type ReportRow = {
       // Vendor, labourer or other payee
       payee: string
       amount: number
-      // Same rule as the app: linked payments, else the advance
+      // Same rule as the app: the advance plus every linked payment
       paid: number
-      // Latest linked payment's date, or the expense's date when only an advance was paid. null when nothing is paid.
+      // Date of the latest payout (an advance counts on the expense's date). null when nothing is paid.
       paidDate: Date | null
       // amount − paid, never below 0
       toPay: number
-      // What makes up `paid`: each linked payment, or the advance on the expense's date when there are none
+      // What makes up `paid`: the advance on the expense's date, then each linked payment
       payouts: { date: Date | null; amount: number }[]
     }
 )
