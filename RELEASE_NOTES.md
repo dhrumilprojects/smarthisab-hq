@@ -2,6 +2,16 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.7.0 (14 Dec 2026)
+
+### New
+
+- **What's new in Hinglish and English** (SMA-108). On the What's new page, each slide now has an English title and text next to the Hinglish ones, and the button has an English label too. Users who picked English in the app see the English text. Everyone else sees the Hinglish. The Hinglish text is still required; the English is optional, and if you leave it empty, English users see the Hinglish instead.
+
+### Known issues
+
+- The English text only shows in app version 2.0.0 or later, which isn't in the Play Store yet. Until then, everyone sees the Hinglish text.
+
 ## 1.6.1 (10 Dec 2026)
 
 ### New
