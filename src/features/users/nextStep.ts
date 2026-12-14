@@ -45,7 +45,7 @@ export function nextStep({ user, contact, expenseCount, segments, now }: Input):
   }
 
   if (segments.includes('inactive')) {
-    return { text: 'No expenses in the last 7 days. Check in on how it’s going.', tone: 'normal' }
+    return { text: 'Nothing added in the last 7 days. Check in on how it’s going.', tone: 'normal' }
   }
   if (segments.includes('active')) return { text: 'Active user. A good one to ask for feedback.', tone: 'normal' }
 

@@ -279,11 +279,8 @@ export async function getUserActivitySummary(userId: string): Promise<ActivitySu
     ),
   ])
 
-  const times = recent.flatMap((snapshot, i) =>
-    snapshot.docs
-      .filter((record) => !(RECORD_COLLECTIONS[i] === 'payments' && record.get('expenseId')))
-      .map((record) => (record.get('createdAt') as Timestamp).toMillis()),
-  )
+  // Every record counts as activity, bills paid included, same as the Users segments and the Dashboard
+  const times = recent.flatMap((snapshot) => snapshot.docs.map((record) => (record.get('createdAt') as Timestamp).toMillis()))
   const [projects, expenses, payments, vendors, labours] = totals
 
   return {
