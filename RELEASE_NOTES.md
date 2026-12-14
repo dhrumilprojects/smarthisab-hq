@@ -2,6 +2,23 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.7.2 (14 Dec 2026)
+
+### Fixed
+
+- **Active users count everything users add, not only expenses** (SMA-110). Until now, HQ treated a user as active only on days they added an expense. Paying a bill, recording a client payment, or adding a project, vendor or labourer didn't count, so people who use the app every day to pay vendors could show as inactive. Now any of these counts. This changes:
+  - the active-user cards on the Dashboard
+  - the Added records rows on the Users page (3+ days, 2 days, 1 day) and the same groups on the Push page
+  - Opens, doesn't log and Inactive 7+ days, which now mean the user added nothing at all
+  - the records, days active and usual time of entry in a user's Activity tab
+
+  Expect the active numbers to go up a little. Not activated still means the user has never logged an expense.
+
+### Known issues
+
+- A user's activity log doesn't list bills paid yet, so the record count above it can be higher than the entries shown.
+- Days a user opened the app can be undercounted after they reinstall the app or use a second phone (SMA-111, needs an app update).
+
 ## 1.7.1 (14 Dec 2026)
 
 ### Fixed
