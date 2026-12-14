@@ -2,6 +2,12 @@
 
 The version in use is shown at the bottom of the sidebar. Newest release first.
 
+## 1.7.1 (14 Dec 2026)
+
+### Fixed
+
+- **Paid amounts in the downloaded report** (SMA-109). When a bill had an advance and also payments recorded against it, the report left out the advance, so it showed less paid and more still to pay than the user sees in the app. Paid now counts the advance plus every payment, the same as the app. This also corrects Paid out, Still to pay, Cash in hand and Paid out in last 7 days on the Summary sheet.
+
 ## 1.7.0 (14 Dec 2026)
 
 ### New
