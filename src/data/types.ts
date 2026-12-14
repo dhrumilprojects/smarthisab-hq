@@ -260,6 +260,19 @@ export type PushCampaign = {
   opened: number
 }
 
+// One user in the new-user push test (SMA-112), checked at their planned send time
+export type ActivationResult = {
+  userId: string
+  // 'sent': got the push. 'held_back': passed the same checks but got none, to compare against.
+  group: 'sent' | 'held_back'
+  plannedAt: Date
+  // The 24 hours after plannedAt are over
+  finished: boolean
+  // In the 24 hours after plannedAt (so far, if they aren't over)
+  addedExpenseOrIncome: boolean
+  addedAnything: boolean
+}
+
 export type PushRecipient = {
   userId: string
   // Name when the push was sent
