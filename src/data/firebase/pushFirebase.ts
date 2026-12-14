@@ -18,6 +18,7 @@ const campaignSchema = z.object({
     'opens_no_logs',
     'stopped_opening',
     'user',
+    'activation_24h',
   ]),
   userId: z.string().nullable().catch(null),
   userName: z.string().nullable().catch(null),

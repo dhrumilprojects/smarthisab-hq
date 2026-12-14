@@ -243,11 +243,12 @@ export type PushCampaign = {
   id: string
   title: string
   body: string
-  audience: PushAudience
+  // 'activation_24h': sent by the server on its own to new users who haven't added anything (SMA-112)
+  audience: PushAudience | 'activation_24h'
   // Only for a one-user push
   userId: string | null
   userName: string | null
-  // HQ member's email
+  // HQ member's email, or 'Automatic' for a push the server sent on its own
   sentBy: string
   sentAt: Date
   // Users and phones it was sent to
