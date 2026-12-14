@@ -73,15 +73,16 @@ export async function getUserReport(userId: string): Promise<ReportRow[]> {
     const expense = parsed.data
 
     const date = parseDay(expense.date)
-    const linked = payments
-      .filter((payment) => payment.expenseId === expenseDoc.id)
-      .map((payment) => ({ date: parseDay(payment.date), amount: payment.amount }))
-    const paidFromPayments = linked.reduce((sum, payment) => sum + payment.amount, 0)
-    // Same rule as getExpensePaid in the app (lib/project-metrics.ts), so the report matches what the user sees
-    const payouts =
-      paidFromPayments > 0 ? linked : expense.advancePaid ? [{ date, amount: expense.advancePaid }] : []
+    // Same rule as getPaidOnExpense in the app (lib/dues.ts), so the report matches what the user sees:
+    // the advance (on the expense's date) plus every payment linked to the expense
+    const payouts = [
+      ...(expense.advancePaid ? [{ date, amount: expense.advancePaid }] : []),
+      ...payments
+        .filter((payment) => payment.expenseId === expenseDoc.id)
+        .map((payment) => ({ date: parseDay(payment.date), amount: payment.amount })),
+    ]
     const paid = payouts.reduce((sum, payout) => sum + payout.amount, 0)
-    const latestPayment = Math.max(0, ...linked.map((payment) => payment.date?.getTime() ?? 0))
+    const lastPaid = Math.max(0, ...payouts.map((payout) => payout.date?.getTime() ?? 0))
     const payee =
       expense.category === 'material' || expense.category === 'rent'
         ? expense.vendorName
@@ -97,7 +98,7 @@ export async function getUserReport(userId: string): Promise<ReportRow[]> {
       payee: payee || expense.title || '',
       amount: expense.amount,
       paid,
-      paidDate: paidFromPayments > 0 ? (latestPayment ? new Date(latestPayment) : null) : paid > 0 ? date : null,
+      paidDate: paid > 0 && lastPaid ? new Date(lastPaid) : null,
       toPay: Math.max(0, expense.amount - paid),
       payouts,
     })
