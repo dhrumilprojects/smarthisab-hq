@@ -26,7 +26,7 @@ type Props = {
 
 // Form state: everything as text, the way the inputs hold it
 type Form = {
-  slides: { title: string; body: string; imageUrl: string }[]
+  slides: { title: string; body: string; titleEn: string; bodyEn: string; imageUrl: string }[]
   minAppVersion: string
   maxAppVersion: string
   priority: string
@@ -34,13 +34,20 @@ type Form = {
   endAt: string
   ctaRoute: string
   ctaLabel: string
+  ctaLabelEn: string
 }
+
+const EMPTY_SLIDE = { title: '', body: '', titleEn: '', bodyEn: '', imageUrl: '' }
 
 function toForm(announcement: Announcement | null): Form {
   return {
-    slides: announcement?.slides.map((slide) => ({ ...slide, imageUrl: slide.imageUrl ?? '' })) ?? [
-      { title: '', body: '', imageUrl: '' },
-    ],
+    slides: announcement?.slides.map((slide) => ({
+      title: slide.title,
+      body: slide.body,
+      titleEn: slide.titleEn ?? '',
+      bodyEn: slide.bodyEn ?? '',
+      imageUrl: slide.imageUrl ?? '',
+    })) ?? [EMPTY_SLIDE],
     minAppVersion: announcement?.minAppVersion ?? '',
     maxAppVersion: announcement?.maxAppVersion ?? '',
     priority: String(announcement?.priority ?? 0),
@@ -48,6 +55,7 @@ function toForm(announcement: Announcement | null): Form {
     endAt: announcement?.endAt ? dayKey(announcement.endAt) : '',
     ctaRoute: announcement?.cta?.route ?? '',
     ctaLabel: announcement?.cta?.label ?? '',
+    ctaLabelEn: announcement?.cta?.labelEn ?? '',
   }
 }
 
@@ -56,6 +64,8 @@ function toInput(form: Form): AnnouncementInput {
     slides: form.slides.map((slide) => ({
       title: slide.title.trim(),
       body: slide.body.trim(),
+      titleEn: slide.titleEn.trim() || null,
+      bodyEn: slide.bodyEn.trim() || null,
       imageUrl: slide.imageUrl.trim() || null,
     })),
     minAppVersion: form.minAppVersion.trim(),
@@ -63,13 +73,15 @@ function toInput(form: Form): AnnouncementInput {
     priority: Number(form.priority) || 0,
     startAt: form.startAt ? fromDayKey(form.startAt) : null,
     endAt: form.endAt ? fromDayKey(form.endAt) : null,
-    cta: form.ctaRoute ? { route: form.ctaRoute, label: form.ctaLabel.trim() } : null,
+    cta: form.ctaRoute
+      ? { route: form.ctaRoute, label: form.ctaLabel.trim(), labelEn: form.ctaLabelEn.trim() || null }
+      : null,
   }
 }
 
 // What's wrong with the form, or null when it can be saved
 function problem(input: AnnouncementInput) {
-  if (input.slides.some((slide) => !slide.title || !slide.body)) return 'Every slide needs a title and text.'
+  if (input.slides.some((slide) => !slide.title || !slide.body)) return 'Every slide needs a Hinglish title and text.'
   if (input.slides.some((slide) => slide.imageUrl && !slide.imageUrl.startsWith('https://')))
     return 'Image links must start with https://'
   if (!isVersion(input.minAppVersion)) return 'From app version must look like 1.10.0'
@@ -77,7 +89,7 @@ function problem(input: AnnouncementInput) {
   if (input.maxAppVersion && isVersionOlder(input.maxAppVersion, input.minAppVersion))
     return 'Until app version is older than From app version.'
   if (input.startAt && input.endAt && input.endAt <= input.startAt) return 'Stop showing on must be after Show from.'
-  if (input.cta && !input.cta.label) return 'The button needs a label.'
+  if (input.cta && !input.cta.label) return 'The button needs a Hinglish label.'
   return null
 }
 
@@ -178,7 +190,12 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
 
         <fieldset disabled={!canEdit || busy} className="space-y-6">
           <section className="space-y-3">
-            <h3 className="text-sm font-medium text-gray-900">Slides</h3>
+            <div>
+              <h3 className="text-sm font-medium text-gray-900">Slides</h3>
+              <p className="mt-1 text-xs text-gray-500">
+                Users who picked English in app 2.0.0 or later see the English text. Left empty, they see the Hinglish.
+              </p>
+            </div>
             {form.slides.map((slide, index) => (
               <div key={index} className="space-y-3 rounded-lg border border-gray-200 p-4">
                 <div className="flex items-center justify-between">
@@ -193,24 +210,44 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
                     </Button>
                   )}
                 </div>
-                <label className="flex flex-col gap-1 text-sm text-gray-700">
-                  Title
-                  <Input
-                    value={slide.title}
-                    onChange={(event) => updateSlide(index, { title: event.target.value })}
-                    maxLength={60}
-                    placeholder="e.g. Pay a bill in one tap"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 text-sm text-gray-700">
-                  Text
-                  <Textarea
-                    value={slide.body}
-                    onChange={(event) => updateSlide(index, { body: event.target.value })}
-                    maxLength={200}
-                    placeholder="e.g. Every bill with money still due now has a Pay button."
-                  />
-                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Title (Hinglish)
+                    <Input
+                      value={slide.title}
+                      onChange={(event) => updateSlide(index, { title: event.target.value })}
+                      maxLength={60}
+                      placeholder="e.g. Ek tap mein bill pay karein"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Title (English, optional)
+                    <Input
+                      value={slide.titleEn}
+                      onChange={(event) => updateSlide(index, { titleEn: event.target.value })}
+                      maxLength={60}
+                      placeholder="e.g. Pay a bill in one tap"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Text (Hinglish)
+                    <Textarea
+                      value={slide.body}
+                      onChange={(event) => updateSlide(index, { body: event.target.value })}
+                      maxLength={200}
+                      placeholder="e.g. Jis bill ka paisa baaki hai, uspe ab Pay button hai."
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Text (English, optional)
+                    <Textarea
+                      value={slide.bodyEn}
+                      onChange={(event) => updateSlide(index, { bodyEn: event.target.value })}
+                      maxLength={200}
+                      placeholder="e.g. Every bill with money still due now has a Pay button."
+                    />
+                  </label>
+                </div>
                 <label className="flex flex-col gap-1 text-sm text-gray-700">
                   Image link (optional)
                   <Input
@@ -236,7 +273,7 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
             {canEdit && form.slides.length < MAX_SLIDES && (
               <Button
                 type="button"
-                onClick={() => update({ slides: [...form.slides, { title: '', body: '', imageUrl: '' }] })}
+                onClick={() => update({ slides: [...form.slides, EMPTY_SLIDE] })}
               >
                 Add slide
               </Button>
@@ -300,15 +337,26 @@ export default function AnnouncementPanel({ announcement, canEdit, onClose }: Pr
                 </Select>
               </label>
               {form.ctaRoute && (
-                <label className="flex flex-col gap-1 text-sm text-gray-700">
-                  Button label
-                  <Input
-                    value={form.ctaLabel}
-                    onChange={(event) => update({ ctaLabel: event.target.value })}
-                    maxLength={24}
-                    placeholder="e.g. Open Dues"
-                  />
-                </label>
+                <>
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Button label (Hinglish)
+                    <Input
+                      value={form.ctaLabel}
+                      onChange={(event) => update({ ctaLabel: event.target.value })}
+                      maxLength={24}
+                      placeholder="e.g. Dues kholein"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm text-gray-700">
+                    Button label (English, optional)
+                    <Input
+                      value={form.ctaLabelEn}
+                      onChange={(event) => update({ ctaLabelEn: event.target.value })}
+                      maxLength={24}
+                      placeholder="e.g. Open Dues"
+                    />
+                  </label>
+                </>
               )}
             </div>
           </section>
